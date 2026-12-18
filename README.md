@@ -1,9 +1,37 @@
 # 질문 주도형 RAG 학습 프로젝트
 
-책 **「랭체인으로 RAG 개발하기: VectorRAG & GraphRAG」**(길벗)를 따라가되,
-**내가 주도적으로 질문 → 코드 작성·실행 → 설명 정리**하는 흐름으로 학습하는 워크스페이스입니다.
+책 **「랭체인으로 RAG 개발하기: VectorRAG & GraphRAG」**(서지영, 길벗, 2025)를 따라가며,
+내가 질문하고, 코드로 확인하고, 설명으로 남기는 흐름으로 공부하는 저장소입니다.
 
-- **LLM**: OpenAI + DeepSeek · **프레임워크**: LangChain · **GraphRAG**: Neo4j
+| 구분 | 사용하는 것 |
+|---|---|
+| LLM | Groq(무료), Azure AI Foundry gpt-5.4-mini, OpenAI, DeepSeek |
+| 임베딩 | 로컬 다국어 MiniLM(무료), Azure text-embedding-3-small |
+| 프레임워크 | LangChain 1.x |
+| 벡터 검색 | FAISS |
+| GraphRAG | Neo4j (Homebrew로 설치) |
+
+---
+
+## 책 목차와 질문 번호
+
+2026-12-18부터 책 순서대로 다시 복습합니다. 장마다 관련 질문 번호를 적습니다.
+
+| 장 | 내용 | 질문 번호 |
+|---|---|---|
+| 1 | RAG, VectorRAG, GraphRAG 개념 | Q0001~Q0004 |
+| 2, 3 | OpenAI와 DeepSeek 모델 원리 | Q0018 |
+| 4 | 환경, Neo4j, Cypher | Q0009 |
+| 5.1 | 자동차 데이터로 VectorRAG (CSV, 마크다운) | Q0021 (이전 공부: Q0005~Q0007) |
+| 5.2 | 웹 문서로 VectorRAG | Q0022 |
+| 5.3 | PDF로 VectorRAG | Q0023 (이전 공부: Q0019) |
+| 5.4 | 메모리(대화형) VectorRAG | Q0024 (이전 공부: Q0019) |
+| 5.5 | 여러 파일로 VectorRAG | Q0025 |
+| 5.6 | 라마인덱스로 같은 일 하기 | 건너뜀 (2026-12-19 결정) |
+| 5.7 | VectorRAG가 맞지 않는 사례 | Q0026 (이전 공부: Q0015) |
+| 6 | 같은 실습을 DeepSeek로 | 아직 |
+| 7 | GraphRAG 실습 | 아직 (이전 공부: Q0010~Q0017) |
+| 8 | Copilot 비교, Agent, 사회적 영향 | 아직 |
 
 ---
 
@@ -66,7 +94,8 @@ python code/QNNNN_slug.py
 │   └── questions.md      # 전체 질문 로그 (자동 갱신)
 ├── explanations/         # 질문별 설명 md (QNNNN-….md)
 ├── code/                 # 질문별 실행 코드 (QNNNN_….py)
-├── data/sample/          # 실습용 샘플 문서
+├── data/                 # 실습용 원본 데이터 (hyundai/, pdf/, sample/ 등)
+│   └── index/            # 코드가 만든 FAISS 인덱스 (git에서 뺌, 지우면 다시 만듦)
 ├── requirements.txt
 └── env.sample            # API 키 템플릿 (cp env.sample .env)
 ```
@@ -80,14 +109,15 @@ python code/QNNNN_slug.py
 ```bash
 python3 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
-cp env.sample .env      # OPENAI_API_KEY, DEEPSEEK_API_KEY 등 입력
+cp env.sample .env      # GROQ_API_KEY 등 필요한 키를 입력
 ```
 
 ### Neo4j (GraphRAG 질문용)
 
+이 맥은 Docker 없이 Homebrew로 Neo4j를 띄웁니다.
+
 ```bash
-docker run --name neo4j-rag -p 7474:7474 -p 7687:7687 \
-  -e NEO4J_AUTH=neo4j/password123 -d neo4j:5
+brew services start neo4j
 ```
 
-→ http://localhost:7474 · `.env`의 `NEO4J_*`를 맞춰주세요.
+브라우저는 http://localhost:7474 에서 엽니다. `.env`의 `NEO4J_*` 값을 맞춰 주세요.

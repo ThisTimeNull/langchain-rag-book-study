@@ -24,3 +24,9 @@
 | Q0018 | 2026-09-13 | OpenAI와 DeepSeek 모델은 어떻게 다른가? (트랜스포머, 추론 모델, 오픈 가중치) | concept | [설명](../explanations/Q0018-openai와-deepseek-모델은-어떻게-다른가-트랜스포머-추론-모델.md) | [코드](../code/Q0018_model_internals.py) |
 | Q0019 | 2026-09-13 | 진짜 PDF로 대화형 RAG를 만들면 어디서 깨지나? (논문 3편, 메모리, 출처) | vectorrag | [설명](../explanations/Q0019-진짜-pdf로-대화형-rag를-만들면-어디서-깨지나-논문-3편-메모리-출.md) | [코드](../code/Q0019_pdf_chat.py) |
 | Q0020 | 2026-09-19 | 생성 단계는 어떻게 평가하나? (정답셋, LLM 채점, 반복 실행) | vectorrag | [설명](../explanations/Q0020-생성-단계는-어떻게-평가하나-정답셋-llm-채점-반복-실행.md) | [코드](../code/Q0020_generation_eval.py) |
+| Q0021 | 2026-12-18 | 현대자동차 데이터로 기본 VectorRAG를 만들려면? (CSV, 마크다운, FAISS, 무료 LLM) | vectorrag | [설명](../explanations/Q0021-현대자동차-데이터로-기본-vectorrag를-만들려면-csv-마크다운-f.md) | [코드](../code/Q0021_hyundai_basic_rag.py) |
+| Q0022 | 2026-12-19 | 웹 문서로 RAG를 만들면 무엇이 달라지나? (WebBaseLoader, 본문만 골라내기, 텍스트 분할) | vectorrag | [설명](../explanations/Q0022-웹-문서로-rag를-만들면-무엇이-달라지나-webbaseloader-본문.md) | [코드](../code/Q0022_hyundai_web_rag.py) |
+| Q0023 | 2026-12-19 | PDF로 RAG를 만들면 무엇이 달라지나? (PyPDFLoader, 쪽 번호, 표, 영문 문서를 한국어로 묻기) | vectorrag | [설명](../explanations/Q0023-pdf로-rag를-만들면-무엇이-달라지나-pypdfloader-쪽-번호-.md) | [코드](../code/Q0023_hyundai_pdf_rag.py) |
+| Q0024 | 2026-12-19 | 랭체인 메모리로 대화형 RAG를 만들려면? (InMemoryChatMessageHistory, RunnableWithMessageHistory, 질문 다시 쓰기) | vectorrag | [설명](../explanations/Q0024-랭체인-메모리로-대화형-rag를-만들려면-inmemorychatmessa.md) | [코드](../code/Q0024_hyundai_memory_rag.py) |
+| Q0025 | 2026-12-19 | 여러 파일에서 데이터를 가져와 한 번에 검색하려면? (파일 종류별 로더, DirectoryLoader, 출처 메타데이터, 필터) | vectorrag | [설명](../explanations/Q0025-여러-파일에서-데이터를-가져와-한-번에-검색하려면-파일-종류별-로더-di.md) | [코드](../code/Q0025_hyundai_multi_file_rag.py) |
+| Q0026 | 2026-12-19 | VectorRAG가 맞지 않는 질문은 무엇이고 대신 어떻게 하나? (집계는 Text-to-SQL, 약어와 고유명사는 키워드 검색과 하이브리드) | vectorrag | [설명](../explanations/Q0026-vectorrag가-맞지-않는-질문은-무엇이고-대신-어떻게-하나-집계는-.md) | [코드](../code/Q0026_vectorrag_limits.py) |
