@@ -119,6 +119,26 @@ def get_deepseek_llm(temperature: float = 0.0, model: str | None = None):
         )
 
 
+# --- Groq (무료 요금제) -----------------------------------------------------
+def get_groq_llm(temperature: float = 0.0, model: str | None = None):
+    """Groq에서 오픈 가중치 모델을 무료로 부른다.
+
+    OpenAI와 호환되는 API라서 langchain-openai를 그대로 쓰고 주소만 바꾼다.
+    무료 요금제에는 분당, 하루 요청 수 제한이 있다. 넘으면 429 오류가 난다.
+    """
+    from langchain_openai import ChatOpenAI
+
+    return ChatOpenAI(
+        model=model or os.getenv("GROQ_CHAT_MODEL", "openai/gpt-oss-120b"),
+        temperature=temperature,
+        api_key=_require("GROQ_API_KEY"),
+        base_url="https://api.groq.com/openai/v1",
+        # 무료 요금제는 분당 10회라서, 대화형처럼 연달아 부르면 429가 난다.
+        # Groq가 알려 주는 retry-after만큼 기다렸다가 다시 보낸다.
+        max_retries=6,
+    )
+
+
 # --- Neo4j (GraphRAG) -----------------------------------------------------
 def get_neo4j_graph():
     from langchain_neo4j import Neo4jGraph
