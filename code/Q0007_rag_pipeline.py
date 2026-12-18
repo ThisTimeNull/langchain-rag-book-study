@@ -37,7 +37,7 @@ CHUNK_SIZE, CHUNK_OVERLAP = 200, 40
 
 # 인덱스 폴더 이름에 설정을 박아둔다 → 설정을 바꾸면 자동으로 새 인덱스를 만든다.
 # (안 그러면 chunk_size를 바꿔도 예전 인덱스를 그대로 읽어 '왜 결과가 그대로지?' 하게 된다)
-INDEX_DIR = DATA_DIR / f"index_q0007_c{CHUNK_SIZE}_o{CHUNK_OVERLAP}"
+INDEX_DIR = DATA_DIR / "index" / f"q0007_c{CHUNK_SIZE}_o{CHUNK_OVERLAP}"
 
 DEFAULT_QUESTION = "연차를 쓰려면 며칠 전에 신청해야 하나요?"
 

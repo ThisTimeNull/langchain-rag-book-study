@@ -32,7 +32,7 @@ from langchain_core.output_parsers import StrOutputParser
 from config.settings import get_azure_llm, get_azure_embeddings, DATA_DIR
 
 PDF_DIR = DATA_DIR / "pdf"
-INDEX_DIR = DATA_DIR / "index_q0019_pdf"
+INDEX_DIR = DATA_DIR / "index" / "q0019_pdf"
 
 # --script 모드에서 순서대로 던질 질문. 뒤 질문은 앞 질문 없이는 뜻이 통하지 않게 짰다.
 SCRIPT = [
