@@ -1,0 +1,219 @@
+# Q0028 실행 기록
+# 명령     : .venv/bin/python code/experiments/Q0028_experiments.py
+# 실행 시각 : 2026-12-22 14:11:54
+# 걸린 시간 : 153.9초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+/Users/krsy0411/workspace/lab/langchain-rag-book/code/experiments/Q0028_experiments.py:23: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+  from langchain_community.chains.graph_qa.base import GraphQAChain
+
+============================================================
+준비. 핵심 코드와 같은 그래프 만들기
+============================================================
+   (Person) 마리 퀴리
+   (Country) 폴란드
+   (Person) 피에르 퀴리
+   (Country) 프랑스
+   (Organization) 파리 대학교
+   마리 퀴리 -[NATIONALITY]-> 폴란드
+   마리 퀴리 -[NATIONALITY]-> 프랑스
+   마리 퀴리 -[SPOUSE]-> 피에르 퀴리
+   피에르 퀴리 -[SPOUSE]-> 마리 퀴리
+   마리 퀴리 -[WORKED_AT]-> 파리 대학교
+   파리 대학교 -[LOCATED_IN]-> 프랑스
+그래프에 있는 표기: '마리 퀴리', 없는 표기: 'Marie Curie'
+
+============================================================
+확인. 그래프 안을 조회 함수로 직접 보기
+============================================================
+graph.get_triples(): 그래프의 모든 (출발, 도착, 관계)
+   ('마리 퀴리', '폴란드', 'NATIONALITY')
+   ('마리 퀴리', '프랑스', 'NATIONALITY')
+   ('마리 퀴리', '피에르 퀴리', 'SPOUSE')
+   ('마리 퀴리', '파리 대학교', 'WORKED_AT')
+   ('피에르 퀴리', '마리 퀴리', 'SPOUSE')
+   ('파리 대학교', '프랑스', 'LOCATED_IN')
+graph.get_entity_knowledge(이름): 그 이름에서 나가는 관계. 체인이 근거를 가져올 때 쓰는 함수다
+   '마리 퀴리' → ['마리 퀴리 NATIONALITY 폴란드', '마리 퀴리 NATIONALITY 프랑스', '마리 퀴리 SPOUSE 피에르 퀴리', '마리 퀴리 WORKED_AT 파리 대학교']
+   'Marie Curie' → []
+   '마리퀴리' → []
+   '폴란드' → []
+
+============================================================
+다시. 그래프에 있는 표기로 책의 질문 다시 묻기
+============================================================
+
+질문: 마리 퀴리가 누구야?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+마리 퀴리
+Full Context:
+마리 퀴리 NATIONALITY 폴란드
+마리 퀴리 NATIONALITY 프랑스
+마리 퀴리 SPOUSE 피에르 퀴리
+마리 퀴리 WORKED_AT 파리 대학교
+
+> Finished chain.
+답변: 마리 퀴리(Marie Curie)는 폴란드와 프랑스 국적을 가진 물리학자·화학자이며, 남편은 피에르 퀴리(Pierre Curie)입니다. 그녀는 파리 대학교(University of Paris)에서 연구·강의를 했습니다.
+
+질문: 마리 퀴리가 태어난 곳은?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+마리 퀴리
+Full Context:
+마리 퀴리 NATIONALITY 폴란드
+마리 퀴리 NATIONALITY 프랑스
+마리 퀴리 SPOUSE 피에르 퀴리
+마리 퀴리 WORKED_AT 파리 대학교
+
+> Finished chain.
+답변: I don't know.
+
+질문: 마리 퀴리의 출신은?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+마리 퀴리
+Full Context:
+마리 퀴리 NATIONALITY 폴란드
+마리 퀴리 NATIONALITY 프랑스
+마리 퀴리 SPOUSE 피에르 퀴리
+마리 퀴리 WORKED_AT 파리 대학교
+
+> Finished chain.
+답변: 마리 퀴리는 폴란드와 프랑스, 두 나라의 출신(국적)입니다.
+
+============================================================
+실험 1. 그래프에 없는 표기로 묻기, 그리고 verbose 끄기
+============================================================
+(1) verbose=True
+
+질문: Marie Curie가 태어난 곳은?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+Marie Curie
+Full Context:
+
+
+> Finished chain.
+답변: 마리 퀴리는 폴란드 바르샤바에서 태어났습니다.
+
+(2) verbose=False, 같은 질문
+
+질문: Marie Curie가 태어난 곳은?
+답변: Marie Curie는 폴란드의 바르샤바에서 태어났습니다.
+
+============================================================
+실험 2. 허용 목록에 태어난 해 더하기 (Year, BORN_IN_YEAR)
+============================================================
+   (Person) 마리 퀴리
+   (Country) 폴란드
+   (Person) 피에르 퀴리
+   (Year) 1867
+   (Country) 프랑스
+   (Organization) 파리 대학교
+   마리 퀴리 -[BORN_IN_YEAR]-> 1867
+   마리 퀴리 -[NATIONALITY]-> 폴란드
+   마리 퀴리 -[NATIONALITY]-> 프랑스
+   마리 퀴리 -[SPOUSE]-> 피에르 퀴리
+   마리 퀴리 -[WORKED_AT]-> 파리 대학교
+
+질문: 마리 퀴리는 몇 년에 태어났어?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+마리 퀴리
+Full Context:
+마리 퀴리 BORN_IN_YEAR 1867
+마리 퀴리 NATIONALITY 폴란드
+마리 퀴리 NATIONALITY 프랑스
+마리 퀴리 SPOUSE 피에르 퀴리
+마리 퀴리 WORKED_AT 파리 대학교
+
+> Finished chain.
+답변: 마리 퀴리는 1867년에 태어났어요.
+
+============================================================
+실험 3. 허용 목록에서 LOCATED_IN 빼기
+============================================================
+   (Person) Pierre Curie
+   (Country) Poland
+   (Person) Marie Curie
+   (Country) France
+   (Organization) Université de Paris
+   Marie Curie -[NATIONALITY]-> Poland
+   Marie Curie -[NATIONALITY]-> France
+   Marie Curie -[SPOUSE]-> Pierre Curie
+   Marie Curie -[WORKED_AT]-> Université de Paris
+
+============================================================
+실험 4. 글에서 한글 이름을 지우고 영어 표기만 남기기
+============================================================
+   (Person) Pierre Curie
+   (Country) Poland
+   (Person) Marie Curie
+   (Country) France
+   (Organization) Université de Paris
+   Marie Curie -[NATIONALITY]-> Poland
+   Marie Curie -[NATIONALITY]-> France
+   Marie Curie -[SPOUSE]-> Pierre Curie
+   Pierre Curie -[SPOUSE]-> Marie Curie
+   Marie Curie -[WORKED_AT]-> Université de Paris
+   Université de Paris -[LOCATED_IN]-> France
+
+질문: Marie Curie가 누구야?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+Marie Curie
+Full Context:
+Marie Curie NATIONALITY Poland
+Marie Curie NATIONALITY France
+Marie Curie SPOUSE Pierre Curie
+Marie Curie WORKED_AT Université de Paris
+
+> Finished chain.
+답변: Marie Curie는 폴란드 출신이면서 프랑스 국적도 가진 과학자입니다. 그녀는 피에르 퀴리와 결혼했으며, 파리 대학(Université de Paris)에서 연구·강의를 했습니다.
+
+질문: Marie Curie가 태어난 곳은?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+Marie Curie
+Full Context:
+Marie Curie NATIONALITY Poland
+Marie Curie NATIONALITY France
+Marie Curie SPOUSE Pierre Curie
+Marie Curie WORKED_AT Université de Paris
+
+> Finished chain.
+답변: 저는 모릅니다.
+
+============================================================
+실험 5. 관계의 반대쪽 사람으로 묻기
+============================================================
+준비에서 만든 그래프의 SPOUSE 관계: [('마리 퀴리', '피에르 퀴리', 'SPOUSE'), ('피에르 퀴리', '마리 퀴리', 'SPOUSE')]
+
+질문: 피에르 퀴리가 누구야?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+피에르 퀴리
+Full Context:
+피에르 퀴리 SPOUSE 마리 퀴리
+
+> Finished chain.
+답변: 피에르 퀴리는 프랑스의 물리학자이며, 마리 퀴리의 남편(배우자)입니다.
