@@ -1,0 +1,314 @@
+# Q0027 실행 기록
+# 명령     : .venv/bin/python code/Q0027_langchain_graph_basics.py
+# 실행 시각 : 2026-12-20 23:17:43
+# 걸린 시간 : 79.8초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+/Users/krsy0411/workspace/lab/langchain-rag-book/code/Q0027_langchain_graph_basics.py:25: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+  from langchain_community.chains.graph_qa.base import GraphQAChain
+
+==================================================================
+[1] 읽기: 회사 개요 글을 Document 하나로 만든다
+==================================================================
+  company.md, 512자
+  # 현대자동차 회사 개요
+  
+  
+  ## 기본 정보
+  - 현대자동차는 1967년 12월 29일에 정주영이 창립했다.
+  - 본사는 서울특별시 서초구 헌릉로 12에 있다.
+  - 한국거래소 종목 코드는 005380이다.
+  - 2025년 기준 종업원 수는 72,598명이다.
+  
+  ## 초기 역사
+  - 현대자동차는 1967년 미국 포드와 합작해 출발했다.
+  - 처음 출시한 차는 포드 모델을 조립해 만든 코티나이며, 1968년 11월에 나왔다.
+  - 포니는 현대자동차가 1975년에 출시한 한국 최초의 양산형 고유 모델이다.
+  
+  ## 기아 인수와 그룹 출범
+  - 현대자동차는 1999년 3월에 기아자동차를 인수했다.
+  - 현대자동차그룹은 2000년 9월에 공식 출범했다.
+  
+  ## 브랜드
+  - 제네시스는 2015년 11월에 독립한 고급 브랜드이다.
+  - N은 2015년 9월에 공개한 고성능 브랜드이다. 이름은 남양 연구소와 뉘르부르크링의 머리글자에서 따왔다.
+  - 아이오닉은 전기차 전용 서브 브랜드이다. 첫 모델 아이오닉 5는 2021년 2월에 공개했다.
+
+==================================================================
+[2] 추출(자유): 노드와 관계의 종류를 LLM이 정한다
+==================================================================
+  노드 24개
+    (Company) 현대자동차그룹
+    (Location) 뉘르부르크링
+    (Number) 72598
+    (Year) 1975
+    (Date) 2000-09
+    (Product) Ford model
+    (Company) 기아자동차
+    (Date) 1967-12-29
+    (Organization) 남양 연구소
+    (Date) 2021-02
+    (Date) 2015-11
+    (Date) 2015-09
+    (Brand) 제네시스
+    (Brand) 아이오닉
+    (Location) 서울특별시 서초구 헌릉로 12
+    (Product) 아이오닉 5
+    (StockCode) 005380
+    (Company) Ford
+    (Person) 정주영
+    (Product) 포니
+    (Date) 1999-03
+    (Product) 코티나
+    (Brand) N
+    (Company) 현대자동차
+  관계 22개
+    현대자동차 -[FOUNDED_BY]-> 정주영
+    현대자동차 -[FOUNDED_ON]-> 1967-12-29
+    현대자동차 -[HEADQUARTERS_AT]-> 서울특별시 서초구 헌릉로 12
+    현대자동차 -[STOCK_CODE]-> 005380
+    현대자동차 -[EMPLOYEE_COUNT]-> 72598
+    현대자동차 -[JOINT_VENTURE_WITH]-> Ford
+    현대자동차 -[FIRST_PRODUCT]-> 코티나
+    코티나 -[ASSEMBLED_FROM]-> Ford model
+    현대자동차 -[LAUNCHED_PRODUCT]-> 포니
+    포니 -[LAUNCH_YEAR]-> 1975
+    현대자동차 -[ACQUIRED]-> 기아자동차
+    현대자동차 -[ACQUISITION_DATE]-> 1999-03
+    현대자동차 -[SPAWNED_GROUP]-> 현대자동차그룹
+    현대자동차그룹 -[FORMATION_DATE]-> 2000-09
+    제네시스 -[LAUNCHED_ON]-> 2015-11
+    제네시스 -[PART_OF_COMPANY]-> 현대자동차
+    N -[LAUNCHED_ON]-> 2015-09
+    N -[NAME_DERIVED_FROM]-> 남양 연구소
+    N -[NAME_DERIVED_FROM]-> 뉘르부르크링
+    아이오닉 -[SUB_BRAND_OF]-> 현대자동차
+    아이오닉 5 -[LAUNCHED_ON]-> 2021-02
+    아이오닉 5 -[PART_OF_BRAND]-> 아이오닉
+
+==================================================================
+[3] 추출(제한): 뽑을 종류를 정해 준다
+==================================================================
+  허용 노드: ['Company', 'Person', 'Brand', 'Model', 'Place']
+  허용 관계: ['FOUNDED', 'LOCATED_IN', 'ACQUIRED', 'HAS_BRAND', 'RELEASED', 'PARTNERED_WITH']
+  노드 11개
+    (Place) 서울특별시 서초구 헌릉로 12
+    (Model) 아이오닉 5
+    (Company) Ford
+    (Person) 정주영
+    (Brand) 제네시스
+    (Model) 포니
+    (Brand) 아이오닉
+    (Model) 코티나
+    (Brand) N
+    (Company) 현대자동차
+    (Company) 기아자동차
+  관계 10개
+    정주영 -[FOUNDED]-> 현대자동차
+    현대자동차 -[LOCATED_IN]-> 서울특별시 서초구 헌릉로 12
+    현대자동차 -[PARTNERED_WITH]-> Ford
+    현대자동차 -[RELEASED]-> 코티나
+    현대자동차 -[RELEASED]-> 포니
+    현대자동차 -[ACQUIRED]-> 기아자동차
+    현대자동차 -[HAS_BRAND]-> 제네시스
+    현대자동차 -[HAS_BRAND]-> N
+    현대자동차 -[HAS_BRAND]-> 아이오닉
+    아이오닉 -[RELEASED]-> 아이오닉 5
+
+==================================================================
+[4] 담기: 제한 추출 결과를 NetworkX 그래프에 넣는다
+==================================================================
+  노드 11개, 간선 10개 (DiGraph)
+  노드별로 나가는 간선 수 (GraphQAChain은 나가는 간선만 따라간다)
+    8개  현대자동차
+    1개  정주영
+    1개  아이오닉
+    0개  서울특별시 서초구 헌릉로 12
+    0개  아이오닉 5
+    0개  Ford
+    0개  제네시스
+    0개  포니
+    0개  코티나
+    0개  N
+    0개  기아자동차
+
+==================================================================
+[5] 묻기: GraphQAChain
+==================================================================
+
+------------------------------------------------------------------
+질문: 현대자동차는 어떤 회사인가요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대자동차
+Full Context:
+현대자동차 LOCATED_IN 서울특별시 서초구 헌릉로 12
+현대자동차 PARTNERED_WITH Ford
+현대자동차 RELEASED 코티나
+현대자동차 RELEASED 포니
+현대자동차 ACQUIRED 기아자동차
+현대자동차 HAS_BRAND 제네시스
+현대자동차 HAS_BRAND N
+현대자동차 HAS_BRAND 아이오닉
+
+> Finished chain.
+답변: 현대자동차는 **대한민국 서울특별시 서초구 헌릉로 12에 본사를 둔 자동차 제조·판매 기업**입니다.  
+
+- **제휴·협력**: 포드(Ford)와 파트너십을 맺고 있습니다.  
+- **주요 차종·제품**: 과거에 **코티나**와 **포니** 등을 출시한 바 있습니다.  
+- **인수·합병**: 국내 자동차 기업 **기아자동차**를 인수했습니다.  
+- **브랜드 포트폴리오**: 고급 브랜드 **제네시스**, 고성능 라인 **N**, 전기·친환경 라인 **아이오닉** 등을 보유하고 있습니다.  
+
+즉, 현대자동차는 국내외에서 다양한 차종과 브랜드를 운영하며, 글로벌 자동차 시장에서 활동하는 종합 자동차 기업이라고 할 수 있습니다.
+
+------------------------------------------------------------------
+질문: 현대자동차는 언제 창립했나요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대자동차
+Full Context:
+현대자동차 LOCATED_IN 서울특별시 서초구 헌릉로 12
+현대자동차 PARTNERED_WITH Ford
+현대자동차 RELEASED 코티나
+현대자동차 RELEASED 포니
+현대자동차 ACQUIRED 기아자동차
+현대자동차 HAS_BRAND 제네시스
+현대자동차 HAS_BRAND N
+현대자동차 HAS_BRAND 아이오닉
+
+> Finished chain.
+답변: 죄송하지만, 제공된 정보에는 현대자동차의 창립 연도가 포함되어 있지 않아 답변을 드릴 수 없습니다.
+
+------------------------------------------------------------------
+질문: 현대자동차를 창립한 사람은 누구인가요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대자동차
+Full Context:
+현대자동차 LOCATED_IN 서울특별시 서초구 헌릉로 12
+현대자동차 PARTNERED_WITH Ford
+현대자동차 RELEASED 코티나
+현대자동차 RELEASED 포니
+현대자동차 ACQUIRED 기아자동차
+현대자동차 HAS_BRAND 제네시스
+현대자동차 HAS_BRAND N
+현대자동차 HAS_BRAND 아이오닉
+
+> Finished chain.
+답변: I don't know.
+
+------------------------------------------------------------------
+질문: 정주영은 무엇을 창립했나요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+정주영
+Full Context:
+정주영 FOUNDED 현대자동차
+
+> Finished chain.
+답변: 정주영은 현대자동차를 창립했습니다.
+
+==================================================================
+[실험 1] 이름의 글자: 노드 이름과 다른 표기로 묻는다
+==================================================================
+  볼 것: 질문에서 뽑은 이름이 '현대차'일 때 Full Context가 비는지.
+
+질문: 현대차는 어떤 회사인가요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대차
+Full Context:
+
+
+> Finished chain.
+답변: 죄송합니다만, 해당 질문에 대한 답을 알지 못합니다.
+
+==================================================================
+[실험 2] 거리: 두 칸을 가야 답이 나오는 질문
+==================================================================
+  볼 것: 답에 필요한 관계는 '아이오닉 RELEASED 아이오닉 5'다. Full Context에 이 줄이 들어오는지.
+
+질문: 현대자동차의 브랜드가 내놓은 모델은 무엇인가요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대자동차
+Full Context:
+현대자동차 LOCATED_IN 서울특별시 서초구 헌릉로 12
+현대자동차 PARTNERED_WITH Ford
+현대자동차 RELEASED 코티나
+현대자동차 RELEASED 포니
+현대자동차 ACQUIRED 기아자동차
+현대자동차 HAS_BRAND 제네시스
+현대자동차 HAS_BRAND N
+현대자동차 HAS_BRAND 아이오닉
+
+> Finished chain.
+답변: 현대자동차가 직접 출시한 모델은 다음과 같습니다.
+
+- 코티나  
+- 포니  
+
+제시된 정보에는 현대자동차가 보유하고 있는 브랜드(제네시스, N, 아이오닉)에 대한 구체적인 모델 명은 포함되어 있지 않으므로, 현재 알려진 모델은 위 두 가지입니다.
+
+==================================================================
+[실험 3] 방향: 관계를 (출발, 관계, 도착) 세 값으로 주고 다시 추출한다
+==================================================================
+  볼 것: 창립 관계가 현대자동차에서 나가는지. [5]에서 못 찾던 질문이 근거를 찾는지.
+  허용 관계: [('Company', 'FOUNDED_BY', 'Person'), ('Company', 'LOCATED_IN', 'Place'), ('Company', 'ACQUIRED', 'Company'), ('Company', 'HAS_BRAND', 'Brand'), ('Company', 'RELEASED', 'Model'), ('Brand', 'RELEASED', 'Model'), ('Company', 'PARTNERED_WITH', 'Company')]
+  노드 11개
+    (Place) 서울특별시 서초구 헌릉로 12
+    (Model) 아이오닉 5
+    (Company) 포드
+    (Person) 정주영
+    (Brand) 제네시스
+    (Model) 포니
+    (Brand) 아이오닉
+    (Model) 코티나
+    (Brand) N
+    (Company) 현대자동차
+    (Company) 기아자동차
+  관계 10개
+    현대자동차 -[FOUNDED_BY]-> 정주영
+    현대자동차 -[LOCATED_IN]-> 서울특별시 서초구 헌릉로 12
+    현대자동차 -[ACQUIRED]-> 기아자동차
+    현대자동차 -[HAS_BRAND]-> 제네시스
+    현대자동차 -[HAS_BRAND]-> N
+    현대자동차 -[HAS_BRAND]-> 아이오닉
+    현대자동차 -[RELEASED]-> 코티나
+    현대자동차 -[RELEASED]-> 포니
+    아이오닉 -[RELEASED]-> 아이오닉 5
+    현대자동차 -[PARTNERED_WITH]-> 포드
+
+질문: 현대자동차를 창립한 사람은 누구인가요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대자동차
+Full Context:
+현대자동차 FOUNDED_BY 정주영
+현대자동차 LOCATED_IN 서울특별시 서초구 헌릉로 12
+현대자동차 ACQUIRED 기아자동차
+현대자동차 HAS_BRAND 제네시스
+현대자동차 HAS_BRAND N
+현대자동차 HAS_BRAND 아이오닉
+현대자동차 RELEASED 코티나
+현대자동차 RELEASED 포니
+현대자동차 PARTNERED_WITH 포드
+
+> Finished chain.
+답변: 현대자동차를 창립한 사람은 **정주영**입니다.
