@@ -1,32 +1,13 @@
 # Q0029 실행 기록
 # 명령     : .venv/bin/python code/Q0029_book_7_2_football.py
-# 실행 시각 : 2026-12-20 23:14:23
-# 걸린 시간 : 10.1초
+# 실행 시각 : 2026-12-22 14:14:28
+# 걸린 시간 : 23.3초
 # 종료 코드 : 0 (정상)
 # 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
 ######################################################################
 
-
-======================================================================
-[셀 2] Neo4j에 연결하기
-======================================================================
-  볼 것: 연결 객체의 타입. 접속 주소와 계정은 .env에서 읽는다.
-
-  Neo4jGraph 연결 성공
-
-======================================================================
-[7.2.1] 축구 데이터 넣기
-======================================================================
-  볼 것: 팀, 선수, 급여 노드가 각각 몇 개 생겼는지. 팀은 30개, 선수 이름은 29개다.
-
-  기존 축구 데이터를 다시 쓴다 (--rebuild를 주면 새로 넣는다)
-  노드 수: {'Team': 30, 'Player': 870, 'Wage': 870}
-
-======================================================================
-[셀 3] 스키마 읽기
-======================================================================
-  볼 것: 스키마는 '어떤 종류의 노드, 속성, 관계가 있는가'를 적은 글이다. 실제 선수 이름 같은 값은 들어 있지 않다.
-
+2. 노드 수: [{'label': 'Team', 'count': 30}, {'label': 'Player', 'count': 870}, {'label': 'Wage', 'count': 870}]
+3. 스키마 (다른 실습의 라벨도 함께 나온다)
 Node properties:
 Document {id: STRING, text: STRING, source: STRING}
 팀 {id: STRING}
@@ -35,6 +16,9 @@ Document {id: STRING, text: STRING, source: STRING}
 Team {Name: STRING}
 Player {Name: STRING}
 Wage {Euro: FLOAT}
+SmartFarmChunk {creationdate: STRING, moddate: STRING, embedding: LIST, creator: STRING, id: STRING, text: STRING, page: INTEGER, page_label: STRING, source: STRING, producer: STRING, total_pages: INTEGER}
+Movie {Name: STRING}
+Actor {Name: STRING}
 Relationship properties:
 팀장 {source: STRING}
 소속 {source: STRING}
@@ -54,53 +38,9 @@ The relationships:
 (:서비스)-[:소속]->(:팀)
 (:Player)-[:Paid]->(:Wage)
 (:Player)-[:Part_of]->(:Team)
+(:Actor)-[:ACTED_IN]->(:Movie)
 
-  위 스키마에는 예전 실습 데이터(Document, 팀, 사람, 서비스)도 함께 나온다. 책의 Neo4j에는 축구 데이터만 있다.
-
-======================================================================
-[확인] Cypher를 직접 써서 데이터 세어 보기 (책에 없는 단계)
-======================================================================
-  볼 것: LLM이 쓸 Cypher를 사람이 먼저 써 본다. 여기서 센 숫자를 [셀 4]의 결과와 견준다.
-
-  Manchester United의 선수 수
-    Cypher: MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}) RETURN count(p) AS players
-    {'players': 29}
-
-  이름이 Son Heung-min인 Player 노드 수
-    Cypher: MATCH (p:Player {Name: 'Son Heung-min'}) RETURN count(p) AS nodes
-    {'nodes': 30}
-
-  Son Heung-min 노드 하나가 속한 팀과 급여
-    Cypher: MATCH (w:Wage)<-[:Paid]-(p:Player {Name: 'Son Heung-min'})-[:Part_of]->(t:Team) RETURN t.Name AS team, round(w.Euro) AS euro LIMIT 3
-    {'team': 'Real Madrid', 'euro': 95084.0}
-    {'team': 'Barcelona', 'euro': 146664.0}
-    {'team': 'Bayern Munich', 'euro': 119500.0}
-
-
-======================================================================
-[셀 4] GraphCypherQAChain 만들기
-======================================================================
-  볼 것: 체인이 LLM에 보여 줄 스키마. LLM은 데이터를 보지 못하고 이 스키마만 보고 Cypher를 쓴다.
-
-  LLM: openai/gpt-oss-120b
-  top_k = 10  (Cypher 결과에서 앞의 몇 줄만 쓸지 정하는 값. 책은 기본값을 그대로 둔다)
-  체인이 LLM에 보여 줄 스키마:
-
-    Node properties:
-    Team {Name: STRING}
-    Player {Name: STRING}
-    Wage {Euro: FLOAT}
-    Relationship properties:
-    
-    The relationships:
-    (:Player)-[:Paid]->(:Wage)
-    (:Player)-[:Part_of]->(:Team)
-
-======================================================================
-[셀 4] 질문: Manchester United에 소속된 모든 선수를 알려줘
-======================================================================
-  볼 것: '모든 선수'를 물었다. 결과가 몇 줄인지 세고 [확인]에서 센 선수 수와 견준다.
-
+5. 질문: Manchester United에 소속된 모든 선수를 알려줘
 
 
 > Entering new GraphCypherQAChain chain...
@@ -108,215 +48,45 @@ Generated Cypher:
 MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}) RETURN p.Name
 
 > Finished chain.
+결과 10줄
+   {'p.Name': 'Zlatan Ibrahimović'}
+   {'p.Name': 'Lionel Messi'}
+   {'p.Name': 'Gareth Bale'}
+   {'p.Name': 'Harry Kane'}
+   {'p.Name': 'Hugo Lloris'}
+   {'p.Name': 'Frenkie de Jong'}
+   {'p.Name': 'Paul Pogba'}
+   {'p.Name': 'Raheem Sterling'}
+   {'p.Name': 'Sadio Mané'}
+   {'p.Name': 'Kylian Mbappé'}
 
-  결과 10줄
-    {'p.Name': 'Zlatan Ibrahimović'}
-    {'p.Name': 'Lionel Messi'}
-    {'p.Name': 'Gareth Bale'}
-    {'p.Name': 'Harry Kane'}
-    {'p.Name': 'Hugo Lloris'}
-    {'p.Name': 'Frenkie de Jong'}
-    {'p.Name': 'Paul Pogba'}
-    {'p.Name': 'Raheem Sterling'}
-    {'p.Name': 'Sadio Mané'}
-    {'p.Name': 'Kylian Mbappé'}
-
-======================================================================
-[셀 5] 질문: Manchester United 선수 한 명과 급여를 알려줘
-======================================================================
-  볼 것: LLM이 관계 두 개(Part_of, Paid)를 한 Cypher 안에 이었는지 본다.
-
+5. 질문: Manchester United 선수 한 명과 급여를 알려줘
 
 
 > Entering new GraphCypherQAChain chain...
 Generated Cypher:
-MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}), (p)-[:Paid]->(w:Wage) RETURN p.Name, w.Euro LIMIT 1
+MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}), (p)-[:Paid]->(w:Wage) RETURN p.Name AS Player, w.Euro AS Salary LIMIT 1
 
 > Finished chain.
+결과 1줄
+   {'Player': 'Zlatan Ibrahimović', 'Salary': 144684.8641384676}
 
-  결과 1줄
-    {'p.Name': 'Zlatan Ibrahimović', 'w.Euro': 70880.41946293245}
-
-======================================================================
-[셀 6] 질문: Manchester United에 소속된 선수 한 명과 그 선수의 급여를 알려줘
-======================================================================
-  볼 것: 앞 질문과 말만 조금 다르다. Cypher가 같은지 본다.
-
+5. 질문: Manchester United에 소속된 선수 한 명과 그 선수의 급여를 알려줘
 
 
 > Entering new GraphCypherQAChain chain...
 Generated Cypher:
-MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}), (p)-[:Paid]->(w:Wage) RETURN p.Name, w.Euro LIMIT 1
+MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}), (p)-[:Paid]->(w:Wage) RETURN p.Name AS Player, w.Euro AS Wage
 
 > Finished chain.
-
-  결과 1줄
-    {'p.Name': 'Zlatan Ibrahimović', 'w.Euro': 70880.41946293245}
-
-======================================================================
-[실험 1] top_k=30으로 '모든 선수' 다시 묻기 (책에 없는 단계)
-======================================================================
-  볼 것: [셀 4]와 Cypher는 같은데 결과 줄 수가 달라지는지.
-
-  바꾼 옵션: {'top_k': 30}
-  질문: Manchester United에 소속된 모든 선수를 알려줘
-
-
-> Entering new GraphCypherQAChain chain...
-Generated Cypher:
-MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}) RETURN p.Name
-
-> Finished chain.
-
-  결과 29줄
-    {'p.Name': 'Zlatan Ibrahimović'}
-    {'p.Name': 'Lionel Messi'}
-    {'p.Name': 'Gareth Bale'}
-    {'p.Name': 'Harry Kane'}
-    {'p.Name': 'Hugo Lloris'}
-    {'p.Name': 'Frenkie de Jong'}
-    {'p.Name': 'Paul Pogba'}
-    {'p.Name': 'Raheem Sterling'}
-    {'p.Name': 'Sadio Mané'}
-    {'p.Name': 'Kylian Mbappé'}
-    {'p.Name': 'Eden Hazard'}
-    {'p.Name': 'Kevin De Bruyne'}
-    {'p.Name': 'Luka Modric'}
-    {'p.Name': 'Son Heung-min'}
-    {'p.Name': 'Neymar'}
-    {'p.Name': 'Ciro Immobile'}
-    {'p.Name': 'Mohamed Salah'}
-    {'p.Name': 'Gerard Piqué'}
-    {'p.Name': 'Thiago Silva'}
-    {'p.Name': 'Jan Oblak'}
-    {'p.Name': 'Erling Haaland'}
-    {'p.Name': 'Marco Verratti'}
-    {'p.Name': 'Robert Lewandowski'}
-    {'p.Name': 'Karim Benzema'}
-    {'p.Name': 'Sergio Ramos'}
-    {'p.Name': 'Virgil van Dijk'}
-    {'p.Name': 'Cristiano Ronaldo'}
-    {'p.Name': 'Joshua Kimmich'}
-    {'p.Name': 'Phil Foden'}
-
-======================================================================
-[실험 2] return_direct=False로 문장 답 받기 (책에 없는 단계)
-======================================================================
-  볼 것: Full Context(Cypher 결과)가 보이고, LLM이 그것을 문장으로 다시 쓴다. LLM 호출이 한 번 늘어난다.
-
-  바꾼 옵션: {'return_direct': False}
-  질문: Manchester United 선수 한 명과 급여를 알려줘
-
-
-> Entering new GraphCypherQAChain chain...
-Generated Cypher:
-MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}), (p)-[:Paid]->(w:Wage) RETURN p.Name AS Player, w.Euro AS Wage LIMIT 1
-Full Context:
-[{'Player': 'Zlatan Ibrahimović', 'Wage': 70880.41946293245}]
-
-> Finished chain.
-
-  답변: Zlatan Ibrahimović, 70880.41946293245
-
-======================================================================
-[실험 3] 선수 수를 세는 질문 (책에 없는 단계)
-======================================================================
-  볼 것: LLM이 count를 쓰는지. 결과가 한 줄이면 top_k에 잘리지 않는다.
-
-  바꾼 옵션: 없음 (질문만 바꿈)
-  질문: Manchester United 선수는 모두 몇 명이야?
-
-
-> Entering new GraphCypherQAChain chain...
-Generated Cypher:
-MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'})
-RETURN count(p) AS playerCount;
-
-> Finished chain.
-
-  결과 1줄
-    {'playerCount': 29}
-
-======================================================================
-[실험 4] 팀 이름을 한글로 묻기 (책에 없는 단계)
-======================================================================
-  볼 것: Cypher에 들어간 팀 이름. LLM은 스키마만 보므로 데이터에 'Manchester United'라고 적혀 있는지 모른다.
-
-  바꾼 옵션: 없음 (질문만 바꿈)
-  질문: 맨체스터 유나이티드에 소속된 모든 선수를 알려줘
-
-
-> Entering new GraphCypherQAChain chain...
-Generated Cypher:
-MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'})
-RETURN p.Name
-
-> Finished chain.
-
-  결과 10줄
-    {'p.Name': 'Zlatan Ibrahimović'}
-    {'p.Name': 'Lionel Messi'}
-    {'p.Name': 'Gareth Bale'}
-    {'p.Name': 'Harry Kane'}
-    {'p.Name': 'Hugo Lloris'}
-    {'p.Name': 'Frenkie de Jong'}
-    {'p.Name': 'Paul Pogba'}
-    {'p.Name': 'Raheem Sterling'}
-    {'p.Name': 'Sadio Mané'}
-    {'p.Name': 'Kylian Mbappé'}
-
-======================================================================
-[실험 5] 같은 이름의 노드가 30개인 선수의 급여 묻기 (책에 없는 단계)
-======================================================================
-  볼 것: 결과가 몇 줄인지, 급여가 줄마다 다른지.
-
-  바꾼 옵션: 없음 (질문만 바꿈)
-  질문: Son Heung-min의 급여는 얼마야?
-
-
-> Entering new GraphCypherQAChain chain...
-Generated Cypher:
-MATCH (p:Player {Name: 'Son Heung-min'})-[:Paid]->(w:Wage)
-RETURN w.Euro;
-
-> Finished chain.
-
-  결과 10줄
-    {'w.Euro': 95084.2899332194}
-    {'w.Euro': 146663.99215534888}
-    {'w.Euro': 119500.3237066214}
-    {'w.Euro': 90064.92139883374}
-    {'w.Euro': 75719.9450823336}
-    {'w.Euro': 82476.55768926698}
-    {'w.Euro': 102797.32521788166}
-    {'w.Euro': 106730.71215929973}
-    {'w.Euro': 85816.87791403272}
-    {'w.Euro': 80926.00896106585}
-
-======================================================================
-[실험 6] include_types 없이 전체 스키마로 묻기 (책에 없는 단계)
-======================================================================
-  볼 것: 예전 실습의 라벨(팀, 사람, 서비스)이 섞인 스키마에서도 LLM이 Team, Player를 고르는지.
-
-  바꾼 옵션: {'include_types': []}
-  질문: Manchester United에 소속된 모든 선수를 알려줘
-
-
-> Entering new GraphCypherQAChain chain...
-Generated Cypher:
-MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'})
-RETURN p.Name;
-
-> Finished chain.
-
-  결과 10줄
-    {'p.Name': 'Zlatan Ibrahimović'}
-    {'p.Name': 'Lionel Messi'}
-    {'p.Name': 'Gareth Bale'}
-    {'p.Name': 'Harry Kane'}
-    {'p.Name': 'Hugo Lloris'}
-    {'p.Name': 'Frenkie de Jong'}
-    {'p.Name': 'Paul Pogba'}
-    {'p.Name': 'Raheem Sterling'}
-    {'p.Name': 'Sadio Mané'}
-    {'p.Name': 'Kylian Mbappé'}
+결과 10줄
+   {'Player': 'Zlatan Ibrahimović', 'Wage': 144684.8641384676}
+   {'Player': 'Lionel Messi', 'Wage': 136396.39108284452}
+   {'Player': 'Gareth Bale', 'Wage': 60455.97903010733}
+   {'Player': 'Harry Kane', 'Wage': 146007.84551284107}
+   {'Player': 'Hugo Lloris', 'Wage': 77033.89682024455}
+   {'Player': 'Frenkie de Jong', 'Wage': 53023.98927676139}
+   {'Player': 'Paul Pogba', 'Wage': 109845.68648129047}
+   {'Player': 'Raheem Sterling', 'Wage': 96644.23299487699}
+   {'Player': 'Sadio Mané', 'Wage': 89338.04682075833}
+   {'Player': 'Kylian Mbappé', 'Wage': 128528.20810726237}

@@ -1,0 +1,162 @@
+# Q0029 실행 기록
+# 명령     : .venv/bin/python code/experiments/Q0029_experiments.py
+# 실행 시각 : 2026-12-22 14:14:51
+# 걸린 시간 : 51.3초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+
+============================================================
+확인. Cypher를 직접 써서 데이터 세기
+============================================================
+Manchester United의 선수 수: [{'players': 29}]
+이름이 Son Heung-min인 Player 노드 수: [{'nodes': 30}]
+Son Heung-min 노드 세 개가 속한 팀과 급여: [{'team': 'Real Madrid', 'euro': 55162.0}, {'team': 'Barcelona', 'euro': 68956.0}, {'team': 'Bayern Munich', 'euro': 115677.0}]
+
+============================================================
+실험 1. top_k=30으로 '모든 선수' 다시 묻기
+============================================================
+
+질문: Manchester United에 소속된 모든 선수를 알려줘
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}) RETURN p.Name
+
+> Finished chain.
+결과 29줄
+   {'p.Name': 'Zlatan Ibrahimović'}
+   {'p.Name': 'Lionel Messi'}
+   {'p.Name': 'Gareth Bale'}
+   {'p.Name': 'Harry Kane'}
+   {'p.Name': 'Hugo Lloris'}
+   {'p.Name': 'Frenkie de Jong'}
+   {'p.Name': 'Paul Pogba'}
+   {'p.Name': 'Raheem Sterling'}
+   {'p.Name': 'Sadio Mané'}
+   {'p.Name': 'Kylian Mbappé'}
+   {'p.Name': 'Eden Hazard'}
+   {'p.Name': 'Kevin De Bruyne'}
+   {'p.Name': 'Luka Modric'}
+   {'p.Name': 'Son Heung-min'}
+   {'p.Name': 'Neymar'}
+   {'p.Name': 'Ciro Immobile'}
+   {'p.Name': 'Mohamed Salah'}
+   {'p.Name': 'Gerard Piqué'}
+   {'p.Name': 'Thiago Silva'}
+   {'p.Name': 'Jan Oblak'}
+   {'p.Name': 'Erling Haaland'}
+   {'p.Name': 'Marco Verratti'}
+   {'p.Name': 'Robert Lewandowski'}
+   {'p.Name': 'Karim Benzema'}
+   {'p.Name': 'Sergio Ramos'}
+   {'p.Name': 'Virgil van Dijk'}
+   {'p.Name': 'Cristiano Ronaldo'}
+   {'p.Name': 'Joshua Kimmich'}
+   {'p.Name': 'Phil Foden'}
+
+============================================================
+실험 2. return_direct=False로 문장 답 받기
+============================================================
+
+질문: Manchester United 선수 한 명과 급여를 알려줘
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'}), (p)-[:Paid]->(w:Wage) RETURN p.Name, w.Euro LIMIT 1
+Full Context:
+[{'p.Name': 'Zlatan Ibrahimović', 'w.Euro': 144684.8641384676}]
+
+> Finished chain.
+답변: Zlatan Ibrahimović – 연봉은 약 144,684.86 유로입니다.
+
+============================================================
+실험 3. 선수 수를 세는 질문
+============================================================
+
+질문: Manchester United 선수는 모두 몇 명이야?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (p:Player)-[:Part_of]->(t:Team {Name: 'Manchester United'})
+RETURN count(p) AS playerCount;
+
+> Finished chain.
+결과 1줄
+   {'playerCount': 29}
+
+============================================================
+실험 4. 팀 이름을 한글로 묻기
+============================================================
+
+질문: 맨체스터 유나이티드에 소속된 모든 선수를 알려줘
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (p:Player)-[:Part_of]->(t:Team {Name: "Manchester United"}) RETURN p.Name;
+
+> Finished chain.
+결과 10줄
+   {'p.Name': 'Zlatan Ibrahimović'}
+   {'p.Name': 'Lionel Messi'}
+   {'p.Name': 'Gareth Bale'}
+   {'p.Name': 'Harry Kane'}
+   {'p.Name': 'Hugo Lloris'}
+   {'p.Name': 'Frenkie de Jong'}
+   {'p.Name': 'Paul Pogba'}
+   {'p.Name': 'Raheem Sterling'}
+   {'p.Name': 'Sadio Mané'}
+   {'p.Name': 'Kylian Mbappé'}
+
+============================================================
+실험 5. 같은 이름의 노드가 30개인 선수의 급여 묻기
+============================================================
+
+질문: Son Heung-min의 급여는 얼마야?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (p:Player {Name: 'Son Heung-min'})-[:Paid]->(w:Wage) RETURN w.Euro
+
+> Finished chain.
+결과 10줄
+   {'w.Euro': 55161.90177889045}
+   {'w.Euro': 68955.94800420955}
+   {'w.Euro': 115676.77855938405}
+   {'w.Euro': 97684.12728611694}
+   {'w.Euro': 118888.5880214406}
+   {'w.Euro': 52474.64646984082}
+   {'w.Euro': 50827.65603054263}
+   {'w.Euro': 62025.567994588906}
+   {'w.Euro': 75467.6016965996}
+   {'w.Euro': 106358.35155401708}
+
+============================================================
+실험 6. include_types 없이 전체 스키마로 묻기
+============================================================
+
+질문: Manchester United에 소속된 모든 선수를 알려줘
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (p:Player)-[:Part_of]->(t:Team {Name: "Manchester United"}) RETURN p.Name
+
+> Finished chain.
+결과 10줄
+   {'p.Name': 'Zlatan Ibrahimović'}
+   {'p.Name': 'Lionel Messi'}
+   {'p.Name': 'Gareth Bale'}
+   {'p.Name': 'Harry Kane'}
+   {'p.Name': 'Hugo Lloris'}
+   {'p.Name': 'Frenkie de Jong'}
+   {'p.Name': 'Paul Pogba'}
+   {'p.Name': 'Raheem Sterling'}
+   {'p.Name': 'Sadio Mané'}
+   {'p.Name': 'Kylian Mbappé'}
