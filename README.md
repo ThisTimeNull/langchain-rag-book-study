@@ -30,7 +30,12 @@
 | 5.6 | 라마인덱스로 같은 일 하기 | 건너뜀 (2026-12-19 결정) |
 | 5.7 | VectorRAG가 맞지 않는 사례 | Q0026 (이전 공부: Q0015) |
 | 6 | 같은 실습을 DeepSeek로 | 건너뜀 (2026-12-19 결정) |
-| 7 | GraphRAG 실습 | 아직 (이전 공부: Q0010~Q0017) |
+| 7.1 | 랭체인에서 그래프 사용하기 (NetworkX) | Q0027 (현대자동차 글), Q0028 (책 예제 그대로, 단계별 실행) (이전 공부: Q0010, Q0012) |
+| 7.2 | 축구 데이터 검색하기 (Neo4j, Cypher) | Q0029 (책 예제 그대로, 단계별 실행) (이전 공부: Q0009, Q0014) |
+| 7.3 | PDF 파일 불러와서 검색하기 (Neo4j 벡터 인덱스) | Q0030 (책 예제 그대로, 단계별 실행) (이전 공부: Q0023) |
+| 7.4 | 영화 데이터 검색하기 | 아직 |
+| 7.5 | 자동차 데이터 검색하기 | 아직 |
+| 7.6 | 건강 데이터 검색하기 | 아직 |
 | 8 | Copilot 비교, Agent, 사회적 영향 | 아직 |
 
 ---
@@ -49,6 +54,8 @@
 ```
 
 질문 하나 = **번호(QNNNN) 하나** = 로그 1줄 + 설명 1개 + 코드 1개. 셋이 같은 번호로 연결됩니다.
+
+Q0027부터는 **실행 기록**도 함께 남깁니다. `logs/runs/QNNNN.txt`에 화면 출력 전체가 들어 있어서, 코드를 직접 돌리지 않고도 실행 흐름을 처음부터 끝까지 읽을 수 있습니다. 설명 문서 맨 위에 기록으로 가는 링크가 있습니다.
 
 ---
 
@@ -77,6 +84,12 @@ python code/QNNNN_slug.py
 
 `config/settings.py`의 헬퍼(`get_openai_llm`, `get_deepseek_llm`, `get_embeddings`, `get_neo4j_graph`)를 import 해서 씁니다.
 
+실행하면서 출력 전체를 파일로 남기려면 `record_run.py`를 씁니다.
+
+```bash
+python record_run.py QNNNN            # logs/runs/QNNNN.txt 에 저장 (같은 이름이 있으면 덮어씀)
+```
+
 ### 3) 설명 정리
 
 `explanations/QNNNN-*.md`의 빈 섹션(한 줄 답 / 설명 / 코드와 연결)을 채웁니다.
@@ -89,9 +102,11 @@ python code/QNNNN_slug.py
 ```
 .
 ├── ask.py                # 질문 등록 헬퍼 (로그+설명+코드 자동 생성)
+├── record_run.py         # 질문 코드를 실행하고 출력 전체를 logs/runs/ 에 저장
 ├── config/settings.py    # OpenAI/DeepSeek/Neo4j 공통 헬퍼
 ├── logs/
-│   └── questions.md      # 전체 질문 로그 (자동 갱신)
+│   ├── questions.md      # 전체 질문 로그 (자동 갱신)
+│   └── runs/             # 질문별 실행 기록 (QNNNN.txt, Q0027부터)
 ├── explanations/         # 질문별 설명 md (QNNNN-….md)
 ├── code/                 # 질문별 실행 코드 (QNNNN_….py)
 ├── data/                 # 실습용 원본 데이터 (hyundai/, pdf/, sample/ 등)
