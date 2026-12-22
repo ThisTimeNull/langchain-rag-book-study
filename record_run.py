@@ -10,6 +10,7 @@ record_run.py — 질문 코드를 실행하고 출력 전체를 파일로 남�
   python record_run.py Q0029                 # code/Q0029_*.py 를 실행하고 logs/runs/Q0029.txt 에 저장
   python record_run.py Q0029 --rebuild       # 번호 뒤의 인자는 코드에 그대로 넘긴다
   python record_run.py Q0029 --label rebuild --rebuild   # logs/runs/Q0029-rebuild.txt 로 따로 저장
+  python record_run.py Q0031 --experiments   # code/experiments/Q0031_*.py 를 실행하고 logs/runs/Q0031-experiments.txt 에 저장
 
 같은 이름의 기록이 있으면 덮어씁니다. 기록 맨 위에 실행 명령, 시각, 걸린 시간, 종료 코드를 적습니다.
 """
@@ -42,9 +43,16 @@ def main():
         label = passthrough[i + 1]
         del passthrough[i:i + 2]
 
-    matches = glob.glob(os.path.join(ROOT, "code", f"{qid}_*.py"))
+    # --experiments: 책에 없는 확인과 실험을 모아 둔 code/experiments/ 쪽 파일을 실행한다
+    folder = "code"
+    if "--experiments" in passthrough:
+        passthrough.remove("--experiments")
+        folder = os.path.join("code", "experiments")
+        label = label or "experiments"
+
+    matches = glob.glob(os.path.join(ROOT, folder, f"{qid}_*.py"))
     if len(matches) != 1:
-        sys.exit(f"code/{qid}_*.py 를 찾지 못했습니다: {matches}")
+        sys.exit(f"{folder}/{qid}_*.py 를 찾지 못했습니다: {matches}")
     code_path = os.path.relpath(matches[0], ROOT)
 
     python = VENV_PYTHON if os.path.exists(VENV_PYTHON) else sys.executable
