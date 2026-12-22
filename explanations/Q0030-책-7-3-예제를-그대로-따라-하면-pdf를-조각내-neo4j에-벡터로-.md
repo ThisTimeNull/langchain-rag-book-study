@@ -3,7 +3,8 @@
 - **태그**: graphrag
 - **날짜**: 2026-12-21
 - **코드**: [`code/Q0030_book_7_3_pdf_neo4j_vector.py`](../code/Q0030_book_7_3_pdf_neo4j_vector.py)
-- **실행 기록**: [`logs/runs/Q0030.txt`](../logs/runs/Q0030.txt) (코드를 돌리지 않고 출력 전체를 읽을 수 있습니다)
+- **실행 기록**: [`logs/runs/Q0030.txt`](../logs/runs/Q0030.txt)
+- **실험**: [`code/experiments/Q0030_experiments.py`](../code/experiments/Q0030_experiments.py), 기록은 [`logs/runs/Q0030-experiments.txt`](../logs/runs/Q0030-experiments.txt)
 
 ## ❓ 질문
 책 7장 3단계입니다. PDF를 Neo4j에 넣고 검색하려면 어떻게 하나요? 7.2와는 무엇이 다른가요?
@@ -26,36 +27,35 @@
 
 7.3은 GraphRAG 장에 있지만 그래프를 따라가지 않습니다. 이 절에서 새로 배우는 것은 "Neo4j가 벡터 검색도 한다"는 사실입니다.
 
-### 공부하는 순서
-코드를 직접 돌리지 않아도 됩니다. 실행 기록에 화면 출력 전체가 들어 있습니다.
-1. 실행 기록 [`logs/runs/Q0030.txt`](../logs/runs/Q0030.txt)를 엽니다.
-2. 코드 파일의 `main()`을 옆에 두고, 단계 제목(`[셀 2-1]`, `[셀 2-2]` …)을 따라 함께 읽습니다. 책과 다르게 쓴 줄에는 `# 책:` 주석으로 책의 원래 코드를 적었습니다.
-3. 단계마다 "볼 것"에 적힌 내용을 기록에서 찾습니다. 아래 표와 설명이 그 답입니다.
-4. 넣은 조각을 직접 보고 싶으면 Neo4j 브라우저(http://localhost:7474)에 아래 Cypher를 붙여 넣습니다. 노드 4개가 서로 떨어져 있는 모습이 보입니다.
-5. 직접 돌려 보고 싶을 때만 `--step`을 붙여 실행합니다.
+### 파일 구성
+| 파일 | 내용 |
+|---|---|
+| [`code/Q0030_book_7_3_pdf_neo4j_vector.py`](../code/Q0030_book_7_3_pdf_neo4j_vector.py) | 책의 흐름만 담은 핵심 코드 (87줄) |
+| [`logs/runs/Q0030.txt`](../logs/runs/Q0030.txt) | 핵심 코드의 출력 전체 |
+| [`code/experiments/Q0030_experiments.py`](../code/experiments/Q0030_experiments.py) | 책에 없는 확인과 실험 |
+| [`logs/runs/Q0030-experiments.txt`](../logs/runs/Q0030-experiments.txt) | 확인과 실험의 출력 전체 |
+
+핵심 코드는 함수 없이 위에서 아래로 한 번 실행됩니다. 책과 다르게 쓴 줄에는 `# 책:` 주석으로 책의 원래 코드를 적었습니다. 코드를 직접 돌리지 않아도 실행 기록에서 출력 전체를 읽을 수 있습니다.
+
+### 핵심 코드의 흐름
+책의 셀 2는 한 셀에서 1번부터 4번까지를 합니다.
+
+| 단계 | 코드 | 결과 |
+|---|---|---|
+| 1. PDF 읽기 | `PyPDFLoader(경로).load()` | 쪽마다 `Document`가 하나씩 생깁니다. 4쪽입니다. |
+| 2. 조각 나누기 | `CharacterTextSplitter(chunk_size=1000).split_documents(pages)` | 조각이 4개입니다. 쪽과 같습니다. |
+| 3. Neo4j에 넣기 | `Neo4jVector.from_documents(chunks, embeddings, …)` | 노드가 4개 생깁니다. |
+| 4. 비슷한 조각 찾기 | `db.similarity_search_with_score(query, k=5)` | `k=5`를 줬는데 4개만 나옵니다. |
+| 5. 체인 만들기 | `RetrievalQAWithSourcesChain.from_chain_type(llm, chain_type="stuff", retriever=db.as_retriever())` | 검색기와 LLM을 잇습니다. |
+| 6. 질문 | `chain.invoke({"question": 질문})` | 답과 출처가 나옵니다. |
+
+실험 파일은 먼저 세 가지를 확인합니다. 임베딩 모델이 조각의 앞 128토큰만 읽는다는 것(확인 1), Neo4j 안에 생긴 노드와 인덱스(확인 2), 점수 계산(확인 3)입니다. 그 뒤 실험 네 개를 돌립니다.
+
+넣은 조각을 직접 보고 싶으면 Neo4j 브라우저(http://localhost:7474)에 아래 Cypher를 붙여 넣습니다. 노드 4개가 서로 떨어져 있는 모습이 보입니다.
 
 ```cypher
 MATCH (c:SmartFarmChunk) RETURN c.page, size(c.text) AS length, size(c.embedding) AS dimension, c.text ORDER BY c.page
 ```
-
-```bash
-.venv/bin/python code/Q0030_book_7_3_pdf_neo4j_vector.py --step
-```
-
-### 셀별 내용
-책의 셀 2는 한 셀에서 다섯 가지 일을 합니다. 코드에서는 다섯 단계로 나눴습니다.
-
-| 단계 | 하는 일 | 볼 것 |
-|---|---|---|
-| 셀 2-1 | `PyPDFLoader`로 PDF를 읽습니다. | 쪽마다 `Document`가 하나씩 생깁니다. 4쪽입니다. |
-| 셀 2-2 | `CharacterTextSplitter(chunk_size=1000)`로 나눕니다. | 조각이 4개입니다. 쪽과 같습니다. |
-| 셀 2-3 | 임베딩 모델을 준비합니다. | 벡터는 384차원이고, 모델은 조각의 앞 128토큰만 읽습니다. |
-| 셀 2-4 | `Neo4jVector.from_documents`로 Neo4j에 넣습니다. | 노드가 4개 생깁니다. |
-| 확인 | Cypher로 Neo4j 안을 봅니다. 책에는 없습니다. | 노드의 속성, 벡터 인덱스, 관계 0개 |
-| 셀 2-5 | 질문과 비슷한 조각을 점수와 함께 찾습니다. | `k=5`를 줬는데 4개만 나옵니다. |
-| 셀 3 | `RetrievalQAWithSourcesChain`을 만들고 "스마트팜이란?"을 묻습니다. | 답과 출처 |
-| 셀 4, 5 | "ICT 기술은?"과 "ICT 기기는?"을 묻습니다. | 책에서는 앞 질문에 "I don't know."가 나왔습니다. |
-| 실험 1~4 | 검색 결과, 문서에 없는 질문, 조각 크기, 다시 넣기를 살핍니다. 책에는 없습니다. | 바꾼 조건 하나가 결과를 어떻게 바꾸는지 |
 
 ### Neo4j 안에 생긴 것
 `Neo4jVector.from_documents`는 세 가지 일을 합니다. 조각마다 임베딩을 계산하고, 벡터 인덱스를 만들고, 조각을 노드로 넣습니다.
@@ -89,18 +89,18 @@ MATCH (c:SmartFarmChunk) RETURN c.page, size(c.text) AS length, size(c.embedding
 
 질문은 "스마트팜을 위한 ICT 기술은?"입니다. 임베딩 모델이 달라 점수는 다르지만 순서는 책과 같습니다.
 
-책의 주석은 점수가 낮을수록 비슷하다고 적었습니다. Neo4j 벡터 인덱스의 코사인 점수는 높을수록 비슷합니다. 점수는 `(1 + 코사인 유사도) / 2`입니다. 코드에서 첫 결과를 직접 계산하니 코사인 유사도가 0.8071이었고, `(1 + 0.8071) / 2 = 0.9035`로 Neo4j가 준 점수와 같았습니다. 책의 출력도 점수가 큰 것부터 나옵니다. 5장의 FAISS는 거리를 돌려줘서 낮을수록 비슷했는데, 저장소마다 점수의 뜻이 다릅니다.
+책의 주석은 점수가 낮을수록 비슷하다고 적었습니다. Neo4j 벡터 인덱스의 코사인 점수는 높을수록 비슷합니다. 점수는 `(1 + 코사인 유사도) / 2`입니다. 실험 파일의 확인 3에서 첫 결과를 직접 계산하니 코사인 유사도가 0.8071이었고, `(1 + 0.8071) / 2 = 0.9035`로 Neo4j가 준 점수와 같았습니다. 책의 출력도 점수가 큰 것부터 나옵니다. 5장의 FAISS는 거리를 돌려줘서 낮을수록 비슷했는데, 저장소마다 점수의 뜻이 다릅니다.
 
 ### 책의 결과와 이번 결과
 | 질문 | 책 (ChatOpenAI) | 이번 (Groq 무료 모델) |
 |---|---|---|
 | 스마트팜이란? | PDF 내용으로 답함. 출처에 PDF 경로 | PDF 내용으로 답함. 출처는 빔 |
 | 스마트팜을 위한 ICT 기술은? | "I don't know." 출처 없음 | 표를 그려 길게 답함. 출처는 빔 |
-| 스마트팜을 위한 ICT 기기는 어떤 것들이 있어? | "제어기, 사물인터넷, 빅데이터, 인공지능, 로봇 등" | 표를 그려 길게 답함. 출처는 빔 |
+| 스마트팜을 위한 ICT 기기는 어떤 것들이 있어? | "제어기, 사물인터넷, 빅데이터, 인공지능, 로봇 등" | 목록으로 길게 답함. 출처는 빔 |
 
 세 질문 모두 LLM은 같은 4쪽을 받았습니다. 책에서 "기술"에는 모른다고 하고 "기기"에는 답한 차이는 LLM에서 생겼습니다. 같은 근거를 받고도 질문의 낱말에 따라 다르게 판단했습니다.
 
-이번 모델은 반대쪽으로 치우쳤습니다. 모른다고 하지 않고 길게 답했고, PDF에 없는 내용을 섞었습니다. 답에 나온 CO₂ 센서, 토양수분, 클라우드, LoRa, NB-IoT는 PDF에 한 번도 나오지 않는 낱말입니다. 답마다 PDF 경로를 붙여 놓아서 근거가 있는 것처럼 보이지만, 그 경로는 받은 조각의 출처를 옮겨 적은 것이고, 문장마다 근거를 확인했다는 뜻은 없습니다.
+이번 모델은 반대쪽으로 치우쳤습니다. 모른다고 하지 않고 길게 답했고, PDF에 없는 내용을 섞었습니다. 답에 나온 CO₂, 광량, 토양수분, 조도, 풍속은 PDF에 한 번도 나오지 않는 낱말입니다. 섞는 낱말은 실행마다 달라서, 2026-12-21 실행에서는 클라우드, LoRa, NB-IoT도 나왔습니다. 답마다 PDF 경로를 붙여 놓아서 근거가 있는 것처럼 보이지만, 그 경로는 받은 조각의 출처를 옮겨 적은 것이고, 문장마다 근거를 확인했다는 뜻은 없습니다.
 
 ### 출처가 비는 까닭
 `RetrievalQAWithSourcesChain`은 LLM이 쓴 글에서 `SOURCES:`라는 글자를 찾고, 그 뒤 한 줄을 출처로 떼어 냅니다. 프롬프트의 영어 예시가 그 형식을 보여 줍니다.
@@ -115,8 +115,8 @@ MATCH (c:SmartFarmChunk) RETURN c.page, size(c.text) AS length, size(c.embedding
 - 랭체인 1.x에서는 `RetrievalQAWithSourcesChain`이 `langchain_classic` 패키지에 있습니다. 책은 `langchain.chains`에서 가져옵니다.
 - Neo4j 2026 버전은 벡터 검색마다 "`db.index.vector.queryNodes`는 곧 없어지고 `SEARCH`로 바뀐다"는 알림을 보냅니다. 랭체인이 아직 옛 프로시저를 쓰기 때문입니다. 검색마다 긴 줄이 찍혀서 코드에서 이 알림만 껐습니다.
 
-### 실험 결과 (2026-12-21 실행 기록)
-코드가 책의 질문 세 개를 끝낸 뒤 실험 네 개를 이어서 돌립니다. 출력 전체는 실행 기록의 `[실험 1]`부터 있습니다.
+### 실험 결과 (2026-12-22 실행 기록)
+확인 세 개와 실험 네 개는 실험 파일에 따로 두었습니다. 출력 전체는 [`logs/runs/Q0030-experiments.txt`](../logs/runs/Q0030-experiments.txt)에 있습니다. 검색 점수와 조각 수는 2026-12-21 실행과 같았습니다.
 
 | 실험 | 바꾼 것 | 결과 |
 |---|---|---|
@@ -157,17 +157,15 @@ MATCH (c:SmartFarmChunk) RETURN c.page, size(c.text) AS length, size(c.embedding
 .venv/bin/python code/Q0030_book_7_3_pdf_neo4j_vector.py
 ```
 
-실행하면서 출력 전체를 `logs/runs/Q0030.txt`에 남기려면 `python record_run.py Q0030`을 씁니다. 질문을 직접 주면 그 질문만 묻고 실험은 돌리지 않습니다.
-
-넣어 둔 조각이 있으면 다시 넣지 않고 그대로 씁니다. 새로 넣으려면 `--rebuild`를 줍니다. 이때 `SmartFarmChunk` 노드와 `smartfarm_vector` 인덱스만 지우고 다른 실습 데이터는 그대로 둡니다. 남아 있는 실행 기록은 `--rebuild`로 돌린 것입니다.
-
 ```bash
-.venv/bin/python code/Q0030_book_7_3_pdf_neo4j_vector.py --rebuild
+.venv/bin/python code/experiments/Q0030_experiments.py
 ```
 
-PDF는 책의 예제 저장소(`VectorRAG/files/`)에서 받아 `data/book/`에 두었습니다. 실험 3과 4는 `SmartFarmChunkTest` 라벨을 잠깐 만들었다가 끝날 때 지웁니다.
+핵심 코드는 실행할 때마다 조각을 다시 임베딩해 넣습니다. 글이 같으면 같은 노드로 보기 때문에 노드는 4개 그대로입니다. PDF는 책의 예제 저장소(`VectorRAG/files/`)에서 받아 `data/book/`에 두었습니다. 실험 파일은 핵심 코드가 Neo4j에 넣어 둔 데이터를 씁니다. 그래서 핵심 코드를 먼저 실행합니다. 실험 3과 4는 `SmartFarmChunkTest` 라벨을 잠깐 만들었다가 끝날 때 지웁니다.
+
+실행하면서 출력 전체를 기록으로 남기려면 `python record_run.py Q0030`와 `python record_run.py Q0030 --experiments`를 씁니다.
 
 ## 📚 더 알아보기
 - 선행: [[Q0029-책-7-2-예제를-그대로-따라-하면-축구-데이터를-neo4j에-넣고-gr]]
 - 이전 공부: [[Q0023-pdf로-rag를-만들면-무엇이-달라지나-pypdfloader-쪽-번호-]], [[Q0026-vectorrag가-맞지-않는-질문은-무엇이고-대신-어떻게-하나-집계는-]]
-- 다음: 책 7.4 영화 데이터 검색하기
+- 다음: [[Q0031-책-7-4-예제를-그대로-따라-하면-영화-데이터를-neo4j에-넣고-한글]]
