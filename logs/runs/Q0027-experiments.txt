@@ -1,0 +1,101 @@
+# Q0027 실행 기록
+# 명령     : .venv/bin/python code/experiments/Q0027_experiments.py
+# 실행 시각 : 2026-12-22 14:09:54
+# 걸린 시간 : 56.6초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+/Users/krsy0411/workspace/lab/langchain-rag-book/code/experiments/Q0027_experiments.py:19: DeprecationWarning: `langchain-community` is being sunset and is no longer actively maintained. See https://github.com/langchain-ai/langchain-community/issues/674 for details and migration guidance toward standalone integration packages.
+  from langchain_community.chains.graph_qa.base import GraphQAChain
+
+============================================================
+준비. 핵심 코드와 같은 그래프 만들기
+============================================================
+   현대자동차 -[FOUNDED]-> 정주영
+   현대자동차 -[LOCATED_IN]-> 서울특별시 서초구 헌릉로 12
+   현대자동차 -[PARTNERED_WITH]-> Ford
+   현대자동차 -[RELEASED]-> 코티나
+   현대자동차 -[RELEASED]-> 포니
+   현대자동차 -[ACQUIRED]-> 기아자동차
+   현대자동차 -[HAS_BRAND]-> 제네시스
+   현대자동차 -[HAS_BRAND]-> N
+   현대자동차 -[HAS_BRAND]-> 아이오닉
+   아이오닉 -[RELEASED]-> 아이오닉 5
+
+============================================================
+실험 1. 노드 이름과 다른 표기로 묻기
+============================================================
+
+질문: 현대차는 어떤 회사인가요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대차
+Full Context:
+
+
+> Finished chain.
+답변: I don’t know.
+
+============================================================
+실험 2. 두 칸을 가야 답이 나오는 질문
+============================================================
+
+질문: 현대자동차의 브랜드가 내놓은 모델은 무엇인가요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대자동차
+Full Context:
+현대자동차 FOUNDED 정주영
+현대자동차 LOCATED_IN 서울특별시 서초구 헌릉로 12
+현대자동차 PARTNERED_WITH Ford
+현대자동차 RELEASED 코티나
+현대자동차 RELEASED 포니
+현대자동차 ACQUIRED 기아자동차
+현대자동차 HAS_BRAND 제네시스
+현대자동차 HAS_BRAND N
+현대자동차 HAS_BRAND 아이오닉
+
+> Finished chain.
+답변: 현대자동차가 내놓은 모델은 다음과 같습니다.
+
+- 코티나  
+- 포니  
+
+(제시된 정보에는 제네시스, N, 아이오닉 등 현대자동차의 브랜드가 별도로 출시한 모델에 대한 내용이 포함되어 있지 않습니다.)
+
+============================================================
+실험 3. 관계를 (출발, 관계, 도착) 세 값으로 주고 다시 추출하기
+============================================================
+   현대자동차 -[FOUNDED_BY]-> 정주영
+   현대자동차 -[LOCATED_IN]-> 서울특별시 서초구
+   현대자동차 -[RELEASED]-> 코티나
+   현대자동차 -[RELEASED]-> 포니
+   현대자동차 -[ACQUIRED]-> 기아자동차
+   현대자동차 -[HAS_BRAND]-> 제네시스
+   현대자동차 -[HAS_BRAND]-> N
+   현대자동차 -[HAS_BRAND]-> 아이오닉
+   아이오닉 -[RELEASED]-> 아이오닉 5
+
+질문: 현대자동차를 창립한 사람은 누구인가요?
+
+
+> Entering new GraphQAChain chain...
+Entities Extracted:
+현대자동차
+Full Context:
+현대자동차 FOUNDED_BY 정주영
+현대자동차 LOCATED_IN 서울특별시 서초구
+현대자동차 RELEASED 코티나
+현대자동차 RELEASED 포니
+현대자동차 ACQUIRED 기아자동차
+현대자동차 HAS_BRAND 제네시스
+현대자동차 HAS_BRAND N
+현대자동차 HAS_BRAND 아이오닉
+
+> Finished chain.
+답변: 현대자동차를 창립한 사람은 **정주영**입니다.
