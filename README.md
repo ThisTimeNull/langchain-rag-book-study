@@ -30,10 +30,10 @@
 | 5.6 | 라마인덱스로 같은 일 하기 | 건너뜀 (2026-12-19 결정) |
 | 5.7 | VectorRAG가 맞지 않는 사례 | Q0026 (이전 공부: Q0015) |
 | 6 | 같은 실습을 DeepSeek로 | 건너뜀 (2026-12-19 결정) |
-| 7.1 | 랭체인에서 그래프 사용하기 (NetworkX) | Q0027 (현대자동차 글), Q0028 (책 예제 그대로, 단계별 실행) (이전 공부: Q0010, Q0012) |
-| 7.2 | 축구 데이터 검색하기 (Neo4j, Cypher) | Q0029 (책 예제 그대로, 단계별 실행) (이전 공부: Q0009, Q0014) |
-| 7.3 | PDF 파일 불러와서 검색하기 (Neo4j 벡터 인덱스) | Q0030 (책 예제 그대로, 단계별 실행) (이전 공부: Q0023) |
-| 7.4 | 영화 데이터 검색하기 | 아직 |
+| 7.1 | 랭체인에서 그래프 사용하기 (NetworkX) | Q0027 (현대자동차 글), Q0028 (책 예제 그대로) (이전 공부: Q0010, Q0012) |
+| 7.2 | 축구 데이터 검색하기 (Neo4j, Cypher) | Q0029 (책 예제 그대로) (이전 공부: Q0009, Q0014) |
+| 7.3 | PDF 파일 불러와서 검색하기 (Neo4j 벡터 인덱스) | Q0030 (책 예제 그대로) (이전 공부: Q0023) |
+| 7.4 | 영화 데이터 검색하기 (한글 이름, CREATE와 MERGE) | Q0031 (책 예제 그대로) (이전 공부: Q0014) |
 | 7.5 | 자동차 데이터 검색하기 | 아직 |
 | 7.6 | 건강 데이터 검색하기 | 아직 |
 | 8 | Copilot 비교, Agent, 사회적 영향 | 아직 |
@@ -87,7 +87,8 @@ python code/QNNNN_slug.py
 실행하면서 출력 전체를 파일로 남기려면 `record_run.py`를 씁니다.
 
 ```bash
-python record_run.py QNNNN            # logs/runs/QNNNN.txt 에 저장 (같은 이름이 있으면 덮어씀)
+python record_run.py QNNNN                # logs/runs/QNNNN.txt 에 저장 (같은 이름이 있으면 덮어씀)
+python record_run.py QNNNN --experiments  # code/experiments/QNNNN_*.py 를 실행해 logs/runs/QNNNN-experiments.txt 에 저장
 ```
 
 ### 3) 설명 정리
@@ -106,9 +107,10 @@ python record_run.py QNNNN            # logs/runs/QNNNN.txt 에 저장 (같은 �
 ├── config/settings.py    # OpenAI/DeepSeek/Neo4j 공통 헬퍼
 ├── logs/
 │   ├── questions.md      # 전체 질문 로그 (자동 갱신)
-│   └── runs/             # 질문별 실행 기록 (QNNNN.txt, Q0027부터)
+│   └── runs/             # 질문별 실행 기록 (QNNNN.txt와 QNNNN-experiments.txt, Q0027부터)
 ├── explanations/         # 질문별 설명 md (QNNNN-….md)
-├── code/                 # 질문별 실행 코드 (QNNNN_….py)
+├── code/                 # 질문별 실행 코드 (QNNNN_….py). Q0027부터는 책의 흐름만 담은 핵심 코드
+│   └── experiments/      # 책에 없는 확인과 실험 (QNNNN_experiments.py, Q0027부터)
 ├── data/                 # 실습용 원본 데이터 (hyundai/, pdf/, sample/ 등)
 │   └── index/            # 코드가 만든 FAISS 인덱스 (git에서 뺌, 지우면 다시 만듦)
 ├── requirements.txt
