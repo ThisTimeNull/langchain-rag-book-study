@@ -1,0 +1,39 @@
+# Q0031 실행 기록
+# 명령     : .venv/bin/python code/Q0031_book_7_4_movie.py
+# 실행 시각 : 2026-12-22 13:49:00
+# 걸린 시간 : 5.5초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+노드 수: [{'label': 'Actor', 'count': 900}, {'label': 'Movie', 'count': 30}]
+
+질문: 어벤져스: 엔드게임의 배우는 누구인가요?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:Actor)-[:ACTED_IN]->(m:Movie {Name: '어벤져스: 엔드게임'}) RETURN a.Name
+
+> Finished chain.
+결과 10줄
+   {'a.Name': '드웨인 존슨'}
+   {'a.Name': '맷 데이먼'}
+   {'a.Name': '도날드 글로버'}
+   {'a.Name': '키아누 리브스'}
+   {'a.Name': '톰 히들스턴'}
+   {'a.Name': '조니 뎁'}
+   {'a.Name': '로버트 다우니 주니어'}
+   {'a.Name': '레오나르도 디카프리오'}
+   {'a.Name': '크리스 에반스'}
+   {'a.Name': '샘 워딩턴'}
+
+질문: 조니 뎁이 출연한 영화는?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:Actor {Name: 'Johnny Depp'})-[:ACTED_IN]->(m:Movie) RETURN m.Name;
+
+> Finished chain.
+결과 0줄

@@ -1,0 +1,193 @@
+# Q0031 실행 기록
+# 명령     : .venv/bin/python code/experiments/Q0031_experiments.py
+# 실행 시각 : 2026-12-22 13:49:05
+# 걸린 시간 : 7.9초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+
+============================================================
+확인. 데이터의 모양 세기
+============================================================
+노드와 관계 수: [{'movies': 30, 'actors': 900, 'relationships': 900}]
+서로 다른 배우 이름 수: [{'names': 29}]
+이름이 '조니 뎁'인 노드 수: [{'nodes': 30}]
+이름이 가장 많이 겹치는 배우: [{'name': '레오나르도 디카프리오', 'nodes': 60}, {'name': '톰 홀랜드', 'nodes': 30}]
+
+============================================================
+실험 1. 프롬프트에 한 줄을 더해 이름을 번역하지 않게 하기
+============================================================
+체인의 기본 프롬프트:
+
+  | Task:Generate Cypher statement to query a graph database.
+  | Instructions:
+  | Use only the provided relationship types and properties in the schema.
+  | Do not use any other relationship types or properties that are not provided.
+  | Schema:
+  | {schema}
+  | Note: Do not include any explanations or apologies in your responses.
+  | Do not respond to any questions that might ask anything else than for you to construct a Cypher statement.
+  | Do not include any text except the generated Cypher statement.
+  | 
+  | Examples (optional):
+  | {examples}
+  | 
+  | The question is:
+  | {question}
+
+'Note:' 줄 앞에 더한 한 줄: Use names and titles exactly as they are written in the question. Do not translate or romanize them.
+
+질문: 조니 뎁이 출연한 영화는?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:Actor {Name: "조니 뎁"})-[:ACTED_IN]->(m:Movie) RETURN m.Name;
+
+> Finished chain.
+결과 10줄
+   {'m.Name': '매트릭스'}
+   {'m.Name': '어벤져스: 엔드게임'}
+   {'m.Name': '타이타닉'}
+   {'m.Name': '다크 나이트'}
+   {'m.Name': '스파이더맨: 노 웨이 홈'}
+   {'m.Name': '아바타'}
+   {'m.Name': '쥬라기 월드'}
+   {'m.Name': '라이온 킹'}
+   {'m.Name': '겨울왕국 II'}
+   {'m.Name': '인셉션'}
+
+============================================================
+실험 2. 배우 수를 세는 질문
+============================================================
+
+질문: 어벤져스: 엔드게임에 출연한 배우는 모두 몇 명인가요?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:Actor)-[:ACTED_IN]->(m:Movie {Name: '어벤져스: 엔드게임'})
+RETURN count(DISTINCT a) AS actorCount;
+
+> Finished chain.
+결과 1줄
+   {'actorCount': 30}
+직접 세면: [{'nodes': 30, 'names': 29}]
+
+============================================================
+실험 3. 제목을 줄여 묻기
+============================================================
+
+질문: 엔드게임에 출연한 배우는 누구인가요?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:Actor)-[:ACTED_IN]->(m:Movie {Name: '엔드게임'})
+RETURN a.Name
+
+> Finished chain.
+결과 0줄
+
+============================================================
+실험 4. 제목 후보를 먼저 찾아 질문에 붙이기
+============================================================
+'엔드게임'이 들어간 영화 제목: ['어벤져스: 엔드게임']
+
+질문: 엔드게임에 출연한 배우는 누구인가요? (데이터에 있는 영화 제목: 어벤져스: 엔드게임)
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:Actor)-[:ACTED_IN]->(m:Movie {Name: "어벤져스: 엔드게임"}) RETURN a.Name
+
+> Finished chain.
+결과 10줄
+   {'a.Name': '드웨인 존슨'}
+   {'a.Name': '맷 데이먼'}
+   {'a.Name': '도날드 글로버'}
+   {'a.Name': '키아누 리브스'}
+   {'a.Name': '톰 히들스턴'}
+   {'a.Name': '조니 뎁'}
+   {'a.Name': '로버트 다우니 주니어'}
+   {'a.Name': '레오나르도 디카프리오'}
+   {'a.Name': '크리스 에반스'}
+   {'a.Name': '샘 워딩턴'}
+
+============================================================
+실험 5. 두 칸을 가는 질문 (배우 → 영화 → 다른 배우)
+============================================================
+
+질문: 조니 뎁과 같은 영화에 출연한 다른 배우는 누구인가요?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:Actor {Name: '조니 뎁'})-[:ACTED_IN]->(m:Movie)<-[:ACTED_IN]-(other:Actor)
+WHERE other.Name <> '조니 뎁'
+RETURN DISTINCT other.Name;
+
+> Finished chain.
+결과 28줄
+   {'other.Name': '엠마 스톤'}
+   {'other.Name': '윌 스미스'}
+   {'other.Name': '톰 홀랜드'}
+   {'other.Name': '브래드 피트'}
+   {'other.Name': '안젤리나 졸리'}
+   {'other.Name': '라이언 레이놀즈'}
+   {'other.Name': '크리스 에반스'}
+   {'other.Name': '키아누 리브스'}
+   {'other.Name': '레오나르도 디카프리오'}
+   {'other.Name': '크리스 프랫'}
+   {'other.Name': '에디 머피'}
+   {'other.Name': '해리슨 포드'}
+   {'other.Name': '잭 블랙'}
+   {'other.Name': '도날드 글로버'}
+   {'other.Name': '톰 히들스턴'}
+   {'other.Name': '크리스티안 베일'}
+   {'other.Name': '젠다야'}
+   {'other.Name': '케이트 윈슬렛'}
+   {'other.Name': '마크 러팔로'}
+   {'other.Name': '채드윅 보스만'}
+   {'other.Name': '스칼렛 조핸슨'}
+   {'other.Name': '모건 프리먼'}
+   {'other.Name': '이디나 멘젤'}
+   {'other.Name': '맷 데이먼'}
+   {'other.Name': '크리스 헴스워스'}
+   {'other.Name': '드웨인 존슨'}
+   {'other.Name': '로버트 다우니 주니어'}
+   {'other.Name': '샘 워딩턴'}
+
+============================================================
+실험 6. 같은 데이터를 MERGE로 만들어 견주기
+============================================================
+MERGE로 만든 데이터: [{'movies': 30, 'actors': 29, 'relationships': 870}]
+
+① CREATE로 만든 데이터 (책)
+
+질문: 이 데이터에 배우는 모두 몇 명인가요?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:Actor) RETURN count(a) AS actorCount;
+
+> Finished chain.
+결과 1줄
+   {'actorCount': 900}
+
+② MERGE로 만든 데이터
+
+질문: 이 데이터에 배우는 모두 몇 명인가요?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (a:MergedActor) RETURN count(a) AS actorCount;
+
+> Finished chain.
+결과 1줄
+   {'actorCount': 29}
+
+실험용 MergedMovie, MergedActor 노드를 지웠다
