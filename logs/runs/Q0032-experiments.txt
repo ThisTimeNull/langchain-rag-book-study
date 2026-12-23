@@ -1,0 +1,165 @@
+# Q0032 실행 기록
+# 명령     : .venv/bin/python code/experiments/Q0032_experiments.py
+# 실행 시각 : 2026-12-22 14:29:04
+# 걸린 시간 : 29.1초
+# 종료 코드 : 1 (오류)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+
+============================================================
+확인. 데이터의 모양 세기
+============================================================
+노드 수: [{'label': 'Manufacturer', 'count': 10}, {'label': 'Brand', 'count': 39}, {'label': 'Price', 'count': 27}]
+관계 수: [{'type': 'PRODUCES', 'count': 39}, {'type': 'HAS_PRICE', 'count': 39}]
+가격 노드 하나를 함께 쓰는 브랜드:
+   {'amount': 75000000, 'brands': ['Explorer', 'Model Y', 'C-Class', 'A6']}
+   {'amount': 60000000, 'brands': ['3 Series', 'F-150', 'Model 3']}
+   {'amount': 40000000, 'brands': ['A3', 'Camry']}
+   {'amount': 45000000, 'brands': ['RAV4', 'K7']}
+   {'amount': 50000000, 'brands': ['그랜저', 'Escape']}
+   {'amount': 80000000, 'brands': ['Supra', 'GLC']}
+   {'amount': 85000000, 'brands': ['5 Series', 'Q5']}
+   {'amount': 90000000, 'brands': ['E-Class', 'Mustang']}
+   {'amount': 400000000, 'brands': ['488 GTB', 'Huracan']}
+
+============================================================
+실험 1. 예제에 없는 꼴의 질문 (책의 프롬프트 그대로)
+============================================================
+
+질문: 기아에서 가장 싼 모델은?
+생성된 Cypher: MATCH (m:Manufacturer {Name: '기아'})-[:PRODUCES]->(b:Brand)-[:HAS_PRICE]->(p:Price)
+RETURN b.Name, p.Amount
+ORDER BY p.Amount ASC
+LIMIT 1
+결과: [{'b.Name': '모닝', 'p.Amount': 18000000}]
+
+질문: Urus는 어느 제조사가 만드나요?
+생성된 Cypher: MATCH (m:Manufacturer)-[:PRODUCES]->(b:Brand {Name: 'Urus'})
+RETURN m.Name;
+결과: [{'m.Name': '람보르기니'}]
+
+질문: 제조사마다 모델이 몇 개씩 있나요?
+생성된 Cypher: MATCH (m:Manufacturer)-[:PRODUCES]->(b:Brand)
+RETURN m.Name AS Manufacturer, count(b) AS ModelCount
+ORDER BY ModelCount DESC;
+결과: [{'Manufacturer': '현대', 'ModelCount': 4}, {'Manufacturer': '기아', 'ModelCount': 4}, {'Manufacturer': '벤츠', 'ModelCount': 4}, {'Manufacturer': 'BMW', 'ModelCount': 4}, {'Manufacturer': '아우디', 'ModelCount': 4}, {'Manufacturer': '토요타', 'ModelCount': 4}, {'Manufacturer': '포드', 'ModelCount': 4}, {'Manufacturer': '페라리', 'ModelCount': 4}, {'Manufacturer': '테슬라', 'ModelCount': 4}, {'Manufacturer': '람보르기니', 'ModelCount': 3}]
+
+질문: 테슬라 모델의 평균 가격은 얼마인가요?
+생성된 Cypher: ```cypher
+MATCH (m:Manufacturer {Name: '테슬라'})-[:PRODUCES]->(b:Brand)-[:HAS_PRICE]->(p:Price)
+RETURN avg(p.Amount) AS average_price
+```
+결과: ❌ Neo4j 오류 발생: {neo4j_code: Neo.ClientError.Statement.SyntaxError} {message: Invalid input '```cypher\nMATCH (m:Manufacturer {Name: '테슬라'})-[:PRODUCES]->(b:Brand)-[:
+
+============================================================
+실험 2. 데이터와 다른 표기로 묻기
+============================================================
+
+질문: 현대자동차에서 만든 자동차 브랜드는 무엇인가요?
+생성된 Cypher: MATCH (m:Manufacturer {Name: '현대자동차'})-[:PRODUCES]->(b:Brand) RETURN b.Name
+결과: 0줄
+
+질문: 메르세데스 벤츠의 자동차 모델은?
+생성된 Cypher: MATCH (m:Manufacturer {Name: '메르세데스 벤츠'})-[:PRODUCES]->(b:Brand)
+RETURN b.Name
+결과: 0줄
+
+============================================================
+실험 3. 프롬프트에서 예제를 빼기 (스키마도 없다)
+============================================================
+
+질문: 현대에서 만든 자동차 브랜드는 무엇인가요?
+생성된 Cypher: ```cypher
+MATCH (m:Manufacturer {name: '현대'})-[:MAKES]->(b:Brand)
+RETURN b.name AS brand
+```
+결과: ❌ Neo4j 오류 발생: {neo4j_code: Neo.ClientError.Statement.SyntaxError} {message: Invalid input '```cypher\nMATCH (m:Manufacturer {name: '현대'})-[:MAKES]->(b:Brand)\nRETUR
+
+질문: 1억 원 이상 하는 자동차는?
+생성된 Cypher: 아래와 같이 `price` 속성이 1억 원(100,000,000원) 이상인 자동차를 조회하는 Cypher 쿼리를 사용할 수 있습니다.  
+
+```cypher
+// 1억 원 이상 하는 자동차를 찾는다
+MATCH (c:Car)                       // 자동차 노드
+WHERE c.price >= 100000000          // 가격이 100,000,000원 이상
+RETURN c.name   AS carName,
+       c.price  AS price,
+       c.brand  AS brand,
+       c.manufacturer AS manufacturer
+ORDER BY c.price DESC;
+```  
+
+- `c:Car` : 자동차를 나타내는 노드(라벨이 `Car`라고 가정).  
+- `c.price` : 자동차 가격(원 단위) 속성.  
+- `c.name`, `c.brand`, `c.manufacturer` 등은 필요에 따라 추가하거나 제외할 수 있습니다.
+결과: ❌ Neo4j 오류 발생: {neo4j_code: Neo.ClientError.Statement.SyntaxError} {message: Invalid input '아래와': expected 'ALTER', 'ORDER BY', 'CALL', 'CREATE', 'LOAD CSV', 'START 
+
+============================================================
+실험 4. 예제 대신 스키마를 주기
+============================================================
+
+질문: 현대에서 만든 자동차 브랜드는 무엇인가요?
+생성된 Cypher: ```cypher
+MATCH (m:Manufacturer {Name: "Hyundai"})-[:PRODUCES]->(b:Brand)
+RETURN b.Name AS BrandName;
+```
+결과: ❌ Neo4j 오류 발생: {neo4j_code: Neo.ClientError.Statement.SyntaxError} {message: Invalid input '```cypher\nMATCH (m:Manufacturer {Name: "Hyundai"})-[:PRODUCES]->(b:Brand
+
+질문: 1억 원 이상 하는 자동차는?
+생성된 Cypher: MATCH (b:Brand)-[:HAS_PRICE]->(p:Price)
+WHERE p.Amount >= 100000000
+RETURN b.Name AS Brand, p.Amount AS Price
+결과: [{'Brand': 'S-Class', 'Price': 150000000}, {'Brand': '7 Series', 'Price': 130000000}, {'Brand': '488 GTB', 'Price': 400000000}, {'Brand': 'Huracan', 'Price': 400000000}, {'Brand': 'Roma', 'Price': 350000000}, {'Brand': 'F8 Tributo', 'Price': 450000000}, {'Brand': 'SF90', 'Price': 600000000}, {'Brand': 'Model S', 'Price': 110000000}, {'Brand': 'Model X', 'Price': 120000000}, {'Brand': 'Aventador', 'Price': 500000000}, {'Brand': 'Urus', 'Price': 300000000}]
+
+질문: 기아에서 가장 싼 모델은?
+생성된 Cypher: MATCH (m:Manufacturer {Name: "기아"})-[:PRODUCES]->(b:Brand)-[:HAS_PRICE]->(p:Price)
+RETURN b.Name AS Brand, p.Amount AS Price
+ORDER BY p.Amount ASC
+LIMIT 1
+결과: [{'Brand': '모닝', 'Price': 18000000}]
+
+질문: Urus는 어느 제조사가 만드나요?
+생성된 Cypher: ```cypher
+MATCH (m:Manufacturer)-[:PRODUCES]->(b:Brand {Name: 'Urus'})
+RETURN m.Name AS Manufacturer;
+```
+결과: ❌ Neo4j 오류 발생: {neo4j_code: Neo.ClientError.Statement.SyntaxError} {message: Invalid input '```cypher\nMATCH (m:Manufacturer)-[:PRODUCES]->(b:Brand {Name: 'Urus'})\n
+
+질문: 제조사마다 모델이 몇 개씩 있나요?
+생성된 Cypher: ```cypher
+MATCH (m:Manufacturer)
+OPTIONAL MATCH (m)-[:PRODUCES]->(b:Brand)
+RETURN m.Name AS Manufacturer,
+       count(b) AS ModelCount
+ORDER BY Manufacturer;
+```
+결과: ❌ Neo4j 오류 발생: {neo4j_code: Neo.ClientError.Statement.SyntaxError} {message: Invalid input '```cypher\nMATCH (m:Manufacturer)\nOPTIONAL MATCH (m)-[:PRODUCES]->(b:Bra
+
+질문: 테슬라 모델의 평균 가격은 얼마인가요?
+Traceback (most recent call last):
+  File "(프로젝트 폴더)/code/experiments/Q0032_experiments.py", line 116, in <module>
+    ask(question, guide=SCHEMA)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^
+  File "(프로젝트 폴더)/code/experiments/Q0032_experiments.py", line 79, in ask
+    cypher = to_cypher(question, guide)
+  File "(프로젝트 폴더)/code/experiments/Q0032_experiments.py", line 73, in to_cypher
+    response = client.chat.completions.create(model=MODEL, messages=[{"role": "system", "content": prompt}])
+  File "(프로젝트 폴더)/.venv/lib/python3.13/site-packages/openai/_utils/_utils.py", line 298, in wrapper
+    return func(*args, **kwargs)
+  File "(프로젝트 폴더)/.venv/lib/python3.13/site-packages/openai/resources/chat/completions/completions.py", line 1251, in create
+    return self._post(
+           ~~~~~~~~~~^
+        "/chat/completions",
+        ^^^^^^^^^^^^^^^^^^^^
+    ...<52 lines>...
+        stream_cls=Stream[ChatCompletionChunk],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "(프로젝트 폴더)/.venv/lib/python3.13/site-packages/openai/_base_client.py", line 1332, in post
+    return cast(ResponseT, self.request(cast_to, opts, stream=stream, stream_cls=stream_cls))
+                           ~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "(프로젝트 폴더)/.venv/lib/python3.13/site-packages/openai/_base_client.py", line 1105, in request
+    raise self._make_status_error_from_response(err.response) from None
+openai.RateLimitError: Error code: 429 - {'error': {'message': 'Rate limit reached for model `openai/gpt-oss-120b` in organization `org_(가림)` service tier `on_demand` on requests per day (RPD): Limit 100, Used 100, Requested 1. Please try again in 14m24s. Need more tokens? Upgrade to Dev Tier today at https://console.groq.com/settings/billing', 'type': 'requests', 'code': 'rate_limit_exceeded'}}

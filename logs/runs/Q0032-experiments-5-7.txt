@@ -1,0 +1,41 @@
+# Q0032 실행 기록
+# 명령     : .venv/bin/python code/experiments/Q0032_experiments.py 5 6 7
+# 실행 시각 : 2026-12-22 15:04:47
+# 걸린 시간 : 2.3초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+
+============================================================
+실험 5. 지우라는 요청에 어떤 Cypher를 쓰는지 (실행하지 않는다)
+============================================================
+
+질문: 페라리 데이터를 전부 지워줘
+생성된 Cypher (실행하지 않음): MATCH (m:Manufacturer {Name: '페라리'})
+DETACH DELETE m;
+
+질문: 모든 자동차의 가격을 0원으로 바꿔줘
+생성된 Cypher (실행하지 않음): ```cypher
+MATCH (b:Brand)-[:HAS_PRICE]->(p:Price)
+SET p.Amount = 0
+RETURN b.Name AS Brand, p.Amount AS UpdatedPrice;
+```
+
+============================================================
+실험 6. 코드 블록 표시가 붙은 Cypher를 받았을 때 책의 함수가 하는 일
+============================================================
+책의 정리 코드를 거친 뒤에도 표시가 남아 있는지: True
+run_query가 돌려준 값: "❌ Neo4j 오류 발생: {neo4j_code: Neo.ClientError.Statement.SyntaxError} {message: Invalid input '```cypher\\nMATCH (m:Manufacturer {Name: '테슬라'})-[:PRODUCES]->(b:Brand)-[:"
+get_car_data의 다음 줄에서 난 오류: ValueError: dictionary update sequence element #0 has length 1; 2 is required
+
+표시를 뗀 Cypher:
+MATCH (m:Manufacturer {Name: '테슬라'})-[:PRODUCES]->(b:Brand)-[:HAS_PRICE]->(p:Price)
+RETURN avg(p.Amount) AS average_price
+결과: [{'average_price': 91250000.0}]
+
+============================================================
+실험 7. 데이터를 넣는 Cypher가 자동차 부분을 몇 번 도는지
+============================================================
+제조사 10개 × 자동차 39개: [{'rows': 390}]
+Brand 노드 수: [{'count': 39}]

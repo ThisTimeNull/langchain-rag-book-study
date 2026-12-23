@@ -1,0 +1,25 @@
+# Q0032 실행 기록
+# 명령     : .venv/bin/python code/Q0032_book_7_5_car.py
+# 실행 시각 : 2026-12-22 14:28:33
+# 걸린 시간 : 3.1초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+3. 노드 수: [{'label': 'Manufacturer', 'count': 10}, {'label': 'Brand', 'count': 39}, {'label': 'Price', 'count': 27}]
+
+6. 질문: 현대에서 만든 자동차 브랜드는 무엇인가요?
+생성된 Cypher 쿼리: MATCH (m:Manufacturer {Name: '현대'})-[:PRODUCES]->(b:Brand)
+RETURN b.Name
+[{'b.Name': '그랜저'}, {'b.Name': '아반떼'}, {'b.Name': '쏘나타'}, {'b.Name': '제네시스'}]
+
+6. 질문: 람보르기니의 자동차 모델은?
+생성된 Cypher 쿼리: MATCH (m:Manufacturer {Name: '람보르기니'})-[:PRODUCES]->(b:Brand) 
+RETURN b.Name
+[{'b.Name': 'Aventador'}, {'b.Name': 'Urus'}, {'b.Name': 'Huracan'}]
+
+6. 질문: 1억 원 이상 하는 자동차는?
+생성된 Cypher 쿼리: MATCH (b:Brand)-[:HAS_PRICE]->(p:Price) 
+WHERE p.Amount >= 100000000 
+RETURN b.Name, p.Amount
+[{'b.Name': 'S-Class', 'p.Amount': 150000000}, {'b.Name': '7 Series', 'p.Amount': 130000000}, {'b.Name': '488 GTB', 'p.Amount': 400000000}, {'b.Name': 'Huracan', 'p.Amount': 400000000}, {'b.Name': 'Roma', 'p.Amount': 350000000}, {'b.Name': 'F8 Tributo', 'p.Amount': 450000000}, {'b.Name': 'SF90', 'p.Amount': 600000000}, {'b.Name': 'Model S', 'p.Amount': 110000000}, {'b.Name': 'Model X', 'p.Amount': 120000000}, {'b.Name': 'Aventador', 'p.Amount': 500000000}, {'b.Name': 'Urus', 'p.Amount': 300000000}]
