@@ -1,0 +1,58 @@
+# Q0033 실행 기록
+# 명령     : .venv/bin/python code/Q0033_book_7_6_health.py
+# 실행 시각 : 2026-12-23 15:59:05
+# 걸린 시간 : 9.9초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+질병 수: [{'diseases': 10}]
+관계 수: [{'type': 'HAS_DEMOGRAPHIC', 'count': 14}, {'type': 'HAS_HEALTH_INDICATOR', 'count': 12}, {'type': 'HAS_OUTCOME', 'count': 6}, {'type': 'HAS_SYMPTOM', 'count': 40}]
+
+질문: 45세 남성이고, 고혈압, 발열, 호흡곤란 증상이 있어. 가능한 질환은?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (d:Disease)-[:HAS_HEALTH_INDICATOR]->(bp:BloodPressure)
+MATCH (d)-[:HAS_SYMPTOM]->(f:Fever)
+MATCH (d)-[:HAS_SYMPTOM]->(db:DifficultyBreathing)
+MATCH (d)-[:HAS_DEMOGRAPHIC]->(g:Gender)
+MATCH (d)-[:HAS_DEMOGRAPHIC]->(a:Age)
+WHERE bp.Level='High' AND f.Status='Yes' AND db.Status='Yes' AND g.Type='Male' AND a.Value>40
+RETURN d.Name
+Full Context:
+[{'d.Name': 'Pneumonia'}]
+
+> Finished chain.
+답: 가능한 질환으로는 폐렴이 있습니다.
+
+질문: 나이는 30세이고 남성이야, 고열, 피로, 기침 증상이 있어. 가능한 질환은?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (d:Disease)-[:HAS_DEMOGRAPHIC]->(g:Gender),(d)-[:HAS_DEMOGRAPHIC]->(a:Age),(d)-[:HAS_SYMPTOM]->(f:Fever),(d)-[:HAS_SYMPTOM]->(fa:Fatigue),(d)-[:HAS_SYMPTOM]->(c:Cough) WHERE g.Type='Male' AND a.Value>20 AND f.Status='Yes' AND fa.Status='Yes' AND c.Status='Yes' RETURN d.Name
+Full Context:
+[{'d.Name': 'Influenza'}, {'d.Name': 'Hypertension'}, {'d.Name': 'Pneumonia'}]
+
+> Finished chain.
+답: Influenza, Pneumonia.
+
+질문: 나이는 55세이고 남성이야, 고혈압에 고콜레스테롤, 발열 증상이 있어. 가능한 질환은?
+
+
+> Entering new GraphCypherQAChain chain...
+Generated Cypher:
+MATCH (d:Disease)-[:HAS_HEALTH_INDICATOR]->(bp:BloodPressure),
+      (d)-[:HAS_HEALTH_INDICATOR]->(ch:CholesterolLevel),
+      (d)-[:HAS_SYMPTOM]->(f:Fever),
+      (d)-[:HAS_DEMOGRAPHIC]->(g:Gender),
+      (d)-[:HAS_DEMOGRAPHIC]->(a:Age)
+WHERE bp.Level='High' AND ch.Level='High' AND f.Status='Yes' AND g.Type='Male' AND a.Value>50
+RETURN d.Name
+Full Context:
+[]
+
+> Finished chain.
+답: 답을 알 수 없습니다.

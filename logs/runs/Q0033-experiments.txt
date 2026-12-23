@@ -1,0 +1,209 @@
+# Q0033 실행 기록
+# 명령     : .venv/bin/python code/experiments/Q0033_experiments.py
+# 실행 시각 : 2026-12-23 16:00:44
+# 걸린 시간 : 35.2초
+# 종료 코드 : 0 (정상)
+# 아래는 화면에 나온 출력 전체입니다. 색 코드만 뺐습니다.
+######################################################################
+
+
+============================================================
+확인. 데이터의 모양 세기
+============================================================
+라벨별 노드 수: [{'label': 'Age', 'count': 10}, {'label': 'BloodPressure', 'count': 3}, {'label': 'CholesterolLevel', 'count': 2}, {'label': 'Cough', 'count': 2}, {'label': 'DifficultyBreathing', 'count': 2}, {'label': 'Disease', 'count': 10}, {'label': 'Fatigue', 'count': 2}, {'label': 'Fever', 'count': 2}, {'label': 'Gender', 'count': 2}, {'label': 'Outcome', 'count': 2}]
+
+질병별 관계 수 (다 들어가면 증상 4, 나이와 성별 2, 건강 지표 2, 진단 결과 1):
+   {'name': 'Allergic Rhinitis', 'symptom': 4, 'demographic': 0, 'indicator': 0, 'outcome': 0}
+   {'name': 'Bronchitis', 'symptom': 4, 'demographic': 0, 'indicator': 0, 'outcome': 0}
+   {'name': 'Migraine', 'symptom': 4, 'demographic': 0, 'indicator': 0, 'outcome': 0}
+   {'name': 'Stroke', 'symptom': 4, 'demographic': 2, 'indicator': 0, 'outcome': 0}
+   {'name': 'Asthma', 'symptom': 4, 'demographic': 2, 'indicator': 2, 'outcome': 1}
+   {'name': 'Common Cold', 'symptom': 4, 'demographic': 2, 'indicator': 2, 'outcome': 1}
+   {'name': 'Diabetes', 'symptom': 4, 'demographic': 2, 'indicator': 2, 'outcome': 1}
+   {'name': 'Hypertension', 'symptom': 4, 'demographic': 2, 'indicator': 2, 'outcome': 1}
+   {'name': 'Influenza', 'symptom': 4, 'demographic': 2, 'indicator': 2, 'outcome': 1}
+   {'name': 'Pneumonia', 'symptom': 4, 'demographic': 2, 'indicator': 2, 'outcome': 1}
+
+Age 노드의 값: [20, 25, 30, 35, 40, 45, 50, 55, 60, 65]
+CholesterolLevel 노드의 값: ['High', 'Normal']
+데이터 줄의 값 가운데 노드가 없는 것:
+   Migraine: 나이 29
+   Bronchitis: 나이 32
+   Allergic Rhinitis: 나이 38
+   Stroke: 콜레스테롤 Low
+
+============================================================
+실험 1. 나이 조건을 바꿔 가며 직접 세기 (LLM 없이)
+============================================================
+
+책 질문 1 (45세 남성, 고혈압, 발열, 호흡곤란)
+   나이 조건 없이: [('Asthma', 35), ('Pneumonia', 50)]
+   a.Value > 45  : ['Pneumonia']
+   a.Value > 40  : ['Pneumonia']
+   a.Value = 45  : []
+   a.Value >= 35 : ['Asthma', 'Pneumonia']
+
+책 질문 2 (30세 남성, 고열, 피로, 기침)
+   나이 조건 없이: [('Influenza', 30), ('Hypertension', 45), ('Pneumonia', 50)]
+   a.Value > 30  : ['Hypertension', 'Pneumonia']
+   a.Value > 20  : ['Influenza', 'Hypertension', 'Pneumonia']
+   a.Value = 30  : ['Influenza']
+
+책 질문 3 (55세 남성, 고혈압, 고콜레스테롤, 발열)
+   나이 조건 없이: [('Asthma', 35), ('Hypertension', 45)]
+   a.Value > 55  : []
+   a.Value > 50  : []
+   a.Value = 55  : []
+   a.Value < 55  : ['Asthma', 'Hypertension']
+
+============================================================
+실험 2. 프롬프트에서 나이 규칙 빼기
+============================================================
+뺀 줄:
+  | 나이(Age) 관련 규칙
+  | 절대 나이를 직접 사용하지 마세요.
+  | 예: "24세" → 사용하지 말 것, 대신 "20세 이상"과 같은 범위를 사용하세요.
+  | 나이 비교에서는 항상 '초과'만 사용 (greater than)
+  | '이하(less than)' 또는 '같음(equal)'을 사용하지 마세요.
+고친 줄: '나이(Age): 환자의 나이 (20세 이상 등 범위로 사용)' → '나이(Age): 환자의 나이'
+
+질문: 45세 남성이고, 고혈압, 발열, 호흡곤란 증상이 있어. 가능한 질환은?
+LLM이 쓴 Cypher (339자):
+  | MATCH (d:Disease)-[:HAS_HEALTH_INDICATOR]->(bp:BloodPressure),
+  |       (d)-[:HAS_SYMPTOM]->(f:Fever),
+  |       (d)-[:HAS_SYMPTOM]->(db:DifficultyBreathing),
+  |       (d)-[:HAS_DEMOGRAPHIC]->(g:Gender),
+  |       (d)-[:HAS_DEMOGRAPHIC]->(a:Age)
+  | WHERE bp.Level='High' AND f.Status='Yes' AND db.Status='Yes' AND g.Type='Male' AND a.Value=45
+  | RETURN d.Name
+결과 0줄: []
+
+질문: 나이는 30세이고 남성이야, 고열, 피로, 기침 증상이 있어. 가능한 질환은?
+LLM이 쓴 Cypher (304자):
+  | MATCH (d:Disease)-[:HAS_SYMPTOM]->(f:Fever)
+  | MATCH (d)-[:HAS_SYMPTOM]->(fa:Fatigue)
+  | MATCH (d)-[:HAS_SYMPTOM]->(c:Cough)
+  | MATCH (d)-[:HAS_DEMOGRAPHIC]->(g:Gender)
+  | MATCH (d)-[:HAS_DEMOGRAPHIC]->(a:Age)
+  | WHERE f.Status='Yes' AND fa.Status='Yes' AND c.Status='Yes' AND g.Type='Male' AND a.Value=30
+  | RETURN d.Name
+결과 1줄: [{'d.Name': 'Influenza'}]
+
+질문: 나이는 55세이고 남성이야, 고혈압에 고콜레스테롤, 발열 증상이 있어. 가능한 질환은?
+LLM이 쓴 Cypher (345자):
+  | MATCH (d:Disease)-[:HAS_HEALTH_INDICATOR]->(bp:BloodPressure),
+  |       (d)-[:HAS_HEALTH_INDICATOR]->(ch:CholesterolLevel),
+  |       (d)-[:HAS_SYMPTOM]->(f:Fever),
+  |       (d)-[:HAS_DEMOGRAPHIC]->(g:Gender),
+  |       (d)-[:HAS_DEMOGRAPHIC]->(a:Age)
+  | WHERE bp.Level='High' AND ch.Level='High' AND f.Status='Yes' AND g.Type='Male' AND a.Value=55
+  | RETURN d.Name
+결과 0줄: []
+
+============================================================
+실험 3. 체인의 기본 프롬프트로 같은 질문 하기 (cypher_prompt 없이)
+============================================================
+
+질문: 45세 남성이고, 고혈압, 발열, 호흡곤란 증상이 있어. 가능한 질환은?
+LLM이 쓴 Cypher (328자):
+  | MATCH (d:Disease)-[:HAS_DEMOGRAPHIC]->(g:Gender {Type: 'Male'}),
+  |       (d)-[:HAS_DEMOGRAPHIC]->(a:Age {Value: 45}),
+  |       (d)-[:HAS_HEALTH_INDICATOR]->(bp:BloodPressure {Level: '고혈압'}),
+  |       (d)-[:HAS_SYMPTOM]->(f:Fever {Status: 'Present'}),
+  |       (d)-[:HAS_SYMPTOM]->(db:DifficultyBreathing {Status: 'Present'})
+  | RETURN d.Name;
+결과 0줄: []
+
+질문: 나이는 30세이고 남성이야, 고열, 피로, 기침 증상이 있어. 가능한 질환은?
+LLM이 쓴 Cypher (313자):
+  | MATCH (d:Disease)-[:HAS_SYMPTOM]->(fe:Fever {Status: 'High'}),
+  |       (d)-[:HAS_SYMPTOM]->(fa:Fatigue {Status: 'Present'}),
+  |       (d)-[:HAS_SYMPTOM]->(co:Cough {Status: 'Present'}),
+  |       (d)-[:HAS_DEMOGRAPHIC]->(g:Gender {Type: 'Male'}),
+  |       (d)-[:HAS_DEMOGRAPHIC]->(a:Age {Value: 30})
+  | RETURN d.Name AS Disease;
+결과 0줄: []
+
+질문: 나이는 55세이고 남성이야, 고혈압에 고콜레스테롤, 발열 증상이 있어. 가능한 질환은?
+LLM이 쓴 Cypher (344자):
+  | MATCH (d:Disease)-[:HAS_DEMOGRAPHIC]->(g:Gender {Type: 'Male'}),
+  |       (d)-[:HAS_DEMOGRAPHIC]->(a:Age {Value: 55}),
+  |       (d)-[:HAS_HEALTH_INDICATOR]->(bp:BloodPressure {Level: 'High'}),
+  |       (d)-[:HAS_HEALTH_INDICATOR]->(chol:CholesterolLevel {Level: 'High'}),
+  |       (d)-[:HAS_SYMPTOM]->(f:Fever {Status: 'Present'})
+  | RETURN d.Name AS Disease;
+결과 0줄: []
+
+============================================================
+실험 4. 관계가 빠진 질병을 찾는 질문
+============================================================
+데이터 줄에서 답이 되어야 하는 질병: Common Cold (25세), Migraine (29세)
+
+질문: 20대 여성이고 기침만 있어. 발열, 피로, 호흡곤란은 없어. 가능한 질환은?
+LLM이 쓴 Cypher (374자):
+  | MATCH (d:Disease)-[:HAS_SYMPTOM]->(c:Cough)
+  | MATCH (d)-[:HAS_SYMPTOM]->(f:Fever)
+  | MATCH (d)-[:HAS_SYMPTOM]->(fa:Fatigue)
+  | MATCH (d)-[:HAS_SYMPTOM]->(db:DifficultyBreathing)
+  | MATCH (d)-[:HAS_DEMOGRAPHIC]->(g:Gender)
+  | MATCH (d)-[:HAS_DEMOGRAPHIC]->(a:Age)
+  | WHERE c.Status='Yes' AND f.Status='No' AND fa.Status='No' AND db.Status='No' AND g.Type='Female' AND a.Value>20
+  | RETURN d.Name
+결과 1줄: [{'d.Name': 'Common Cold'}]
+
+데이터 줄에서 답이 되어야 하는 질병: Allergic Rhinitis (혈압 Low)
+
+질문: 혈압이 낮은 사람에게 가능한 질환은?
+LLM이 쓴 Cypher (101자):
+  | MATCH (d:Disease)-[:HAS_HEALTH_INDICATOR]->(bp:BloodPressure) WHERE bp.Level = 'Normal' RETURN d.Name
+결과 2줄: [{'d.Name': 'Common Cold'}, {'d.Name': 'Diabetes'}]
+
+데이터 줄에서 답이 되어야 하는 질병: Stroke (콜레스테롤 Low)
+
+질문: 콜레스테롤 수치가 낮은 사람에게 가능한 질환은?
+LLM이 쓴 Cypher (104자):
+  | MATCH (d:Disease)-[:HAS_HEALTH_INDICATOR]->(ch:CholesterolLevel) WHERE ch.Level = 'Normal' RETURN d.Name
+결과 3줄: [{'d.Name': 'Common Cold'}, {'d.Name': 'Pneumonia'}, {'d.Name': 'Influenza'}]
+
+============================================================
+실험 5. 답을 쓰는 단계에 같은 검색 결과를 두 번 넣기
+============================================================
+답을 쓰는 단계의 프롬프트 (체인의 기본값, 책은 바꾸지 않았다):
+
+  | You are an assistant that helps to form nice and human understandable answers.
+  | The information part contains the provided information that you must use to construct an answer.
+  | The provided information is authoritative, you must never doubt it or try to use your internal knowledge to correct it.
+  | Make the answer sound as a response to the question. Do not mention that you based the result on the given information.
+  | Here is an example:
+  | 
+  | Question: Which managers own Neo4j stocks?
+  | Context:[manager:CTL LLC, manager:JANE STREET GROUP LLC]
+  | Helpful Answer: CTL LLC, JANE STREET GROUP LLC owns Neo4j stocks.
+  | 
+  | Follow this example when generating answers.
+  | If the provided information is empty, say that you don't know the answer.
+  | Information:
+  | {context}
+  | 
+  | Question: {question}
+  | Helpful Answer:
+
+질문: 나이는 30세이고 남성이야, 고열, 피로, 기침 증상이 있어. 가능한 질환은?
+검색 결과: [{'d.Name': 'Influenza'}, {'d.Name': 'Hypertension'}, {'d.Name': 'Pneumonia'}]
+답 1: Influenza, Pneumonia.
+답 2: Influenza, Pneumonia.
+
+============================================================
+실험 6. 프롬프트의 예제와 LLM이 쓴 Cypher의 글자 수 세기 (LLM 없이)
+============================================================
+프롬프트의 규칙: 쿼리는 256자 이하여야 합니다.
+
+   예제 4.1 고혈압을 유발하는 질병은?             99자
+   예제 4.2 고혈압 지표를 가진 질병은?            284자
+   예제 4.3 고혈압, 고콜레스테롤, 발열, 피로 증상을    359자
+   예제 4.4 고콜레스테롤이 있는 환자가 발열과 피로를 보   540자
+
+핵심 코드 실행 기록에서 LLM이 쓴 Cypher:
+   질문 1: 335자
+   질문 2: 280자
+   질문 3: 345자
